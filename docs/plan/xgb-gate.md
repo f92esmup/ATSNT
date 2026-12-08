@@ -78,3 +78,33 @@ A row needs 168 closed candles: the pilot downloads about a week before 2026-09-
 (features only, no labels). Tested: no row before the warm-up, a row never changes when the
 future is truncated or rewritten, hand-computed candle features, bounds, flat markets give no
 row, the builder cuts at the hour and splits volume by aggressor.
+
+## P4 done (2026-12-08): dataset builder
+
+- `domain::DatasetBuilder` streams the tape once and emits one row per hourly candle and preset
+  (18 causal features, the preset's three parameters, the triple-barrier outcome charged with the
+  funding the long would have paid). A candle is labelled only once the tape has run past its
+  horizon; the same rows come out whether the tape continues or stops (tested).
+- `build_dataset` (`crates/backtest/src/bin/build_dataset.rs`) writes a CSV and a manifest with the
+  SHA-256 of the CSV, the settings and the counts. The format is CSV rather than the Parquet first
+  planned: the pilot has a few thousand rows, and a text file hashes the same on every machine.
+  Tested end to end on a synthetic tape (`tests/build_dataset_cli.rs`), byte-identical on a rerun.
+- Data: Binance USD-M BTCUSDT aggTrades, 22 to 31 August (warm-up only), September, October and
+  November 2026 (139.7 M trades), and the monthly funding history. Files live in `data/`
+  (git-ignored); the build is reproducible from `fetch_data` plus the funding CSVs.
+- Pre-registered hashes (SHA-256 of the CSV):
+  - training, decisions 2026-09-01 to 2026-11-01, 4,392 rows:
+    `3ef59dc8ab2457fcf7a910c40c3c26986ba8d647a1882632508ba272c870bbc6`
+  - validation, decisions in November, 2,160 rows:
+    `6628741884685f1b76fdc8bac48a275e1d2d13b0c12a1e98708cfb91d61add2b`.
+    Its statistics have **not** been read. Its labels reach into December only as far as the
+    tape goes: the last days' rows are `unresolved` and carry no label.
+- Training-set facts (inspected, as they are the data the model learns from). Share of viable
+  trades after fees and funding: A 0.75 % (11 of 1,464), B 23.4 %, C 21.9 %. Exits: A took profit
+  in 40 % of the trades, yet the take profit (1.5 ATR, about 0.5 % of price) does not cover the
+  1.2 % round-trip cost (0.8 % taker entry plus 0.4 % maker exit); B and C only pay when the move
+  is large. The average net return per trade is about -1.4 % for every preset: **a trader that
+  bought every candle would have lost money, so any edge must come from selecting the candles.**
+- Consequence for the design: preset A is nearly never viable at these costs, so a classifier
+  trained on it learns "never". Whether to widen it is an open decision of the owner (see the
+  conversation of 2026-12-08); changing it counts as one more trial in the deflated statistics.
