@@ -26,6 +26,7 @@ rayon.workspace = true
 rand.workspace = true
 indicatif.workspace = true
 chrono.workspace = true
+ring.workspace = true
 
 [[bin]]
 name = "backtest"
@@ -34,6 +35,10 @@ path = "src/main.rs"
 [[bin]]
 name = "run_hpo"
 path = "src/bin/run_hpo.rs"
+
+[[bin]]
+name = "build_dataset"
+path = "src/bin/build_dataset.rs"
 
 [[bin]]
 name = "portfolio"

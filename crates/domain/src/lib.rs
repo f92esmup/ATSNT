@@ -8,6 +8,7 @@
 pub mod accounting;
 pub mod analytics;
 pub mod book;
+pub mod dataset;
 pub mod decision;
 pub mod error;
 pub mod futures;
@@ -28,6 +29,7 @@ pub use analytics::{
     ZScoreResult,
 };
 pub use book::{Book, BookEntry, PortfolioLimits};
+pub use dataset::{funding_cost, DatasetBuilder, DatasetConfig, DatasetRow, RowOutcome, RowStatus};
 pub use decision::{
     Decision, InstrumentPosition, MarketEvent, PositionView, ProtectiveExits, StrategyView,
     SIGNAL_EXIT,
