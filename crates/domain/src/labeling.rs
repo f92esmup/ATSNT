@@ -43,14 +43,16 @@ pub struct TradePreset {
 }
 
 impl TradePreset {
-    /// The three starting presets, frozen before any result is seen: A (1.0 / 1.5 ATR, 24 h),
-    /// B (1.5 / 3 ATR, 48 h) and C (2 / 6 ATR, 96 h).
+    /// The three starting presets: A (1.0 / 4 ATR, 24 h), B (1.5 / 3 ATR, 48 h) and C
+    /// (2 / 6 ATR, 96 h). A was first 1.0 / 1.5 ATR; on the training month it took profit often
+    /// but its target (about 0.5 % of price) never covered the 1.2 % round-trip cost of the
+    /// Kraken tier, so it was widened (2026-12-08, before the validation data was read).
     pub fn starting_set() -> [TradePreset; 3] {
         [
             TradePreset {
                 name: "A",
                 stop_atr: Decimal::ONE,
-                take_profit_atr: Decimal::new(15, 1),
+                take_profit_atr: Decimal::from(4),
                 horizon_ms: 24 * HOUR_MS,
             },
             TradePreset {
@@ -255,12 +257,14 @@ mod tests {
     }
 
     #[test]
-    fn the_starting_set_is_frozen() {
+    fn the_starting_set_is_the_documented_one() {
         let set = TradePreset::starting_set();
         assert_eq!(
             set.iter().map(|p| p.name).collect::<Vec<_>>(),
             ["A", "B", "C"]
         );
+        assert_eq!(set[0].take_profit_atr, dec!(4));
+        assert_eq!(set[0].horizon_ms, 24 * HOUR_MS);
         assert_eq!(set[1].stop_atr, dec!(1.5));
         assert_eq!(set[2].take_profit_atr, dec!(6));
         assert_eq!(set[2].horizon_ms, 96 * HOUR_MS);
