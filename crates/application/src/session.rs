@@ -831,6 +831,9 @@ impl<S: Strategy> TradingSession<S> {
         time_ms: i64,
     ) -> Vec<SessionEvent> {
         let price = fills.average_price();
+        // A strategy that sizes its barriers from the signal gets them at the same distances
+        // from the real fill.
+        let intent = intent.rebased_to_fill(price);
         let (stop_loss, take_profit) = (intent.stop_loss, intent.take_profit);
         self.excursion.open(time_ms, self.wallet);
         // Exits live on the venue so they survive a crash of this process.

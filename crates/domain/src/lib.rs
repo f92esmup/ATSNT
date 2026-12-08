@@ -13,6 +13,7 @@ pub mod error;
 pub mod futures;
 pub mod gate;
 pub mod instrument;
+pub mod labeling;
 pub mod market;
 pub mod metrics;
 pub mod order;
@@ -34,6 +35,7 @@ pub use decision::{
 pub use error::DomainError;
 pub use gate::{AccountState, EntryGate, EntryRefusal, MarginRule};
 pub use instrument::{InstrumentId, InstrumentSpec, UNNAMED_INSTRUMENT};
+pub use labeling::{label_long, ExitKind, LabelOutcome, LabelRules, LabeledTrade, TradePreset};
 pub use market::MarketType;
 pub use order::{Order, OrderIntent, OrderStatus, OrderType, TimeInForce};
 pub use position::{Position, PositionSide};

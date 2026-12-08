@@ -633,6 +633,7 @@ impl ExecutionCore {
             (market_price, fee, adverse)
         };
 
+        let intent = intent.rebased_to_fill(fill_price);
         let notional = fill_price * quantity;
         let Some(leverage) = margin_leverage(notional, entry_fee, *equity, config) else {
             return Err(domain::EntryRefusal::InsufficientMargin);

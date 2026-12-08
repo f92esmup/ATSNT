@@ -20,6 +20,7 @@ fn long_at(bar: &PriceEvent) -> OrderIntent {
         order_type: domain::OrderType::Market,
         time_in_force_bars: None,
         post_only: false,
+        barriers_from_fill: false,
     }
 }
 

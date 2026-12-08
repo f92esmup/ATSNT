@@ -39,3 +39,20 @@ rate), calibration, leakage tests. P7 register `xgb_gate`. P8 pilot report.
 Acceptance and the full methodology are in the approved planning notes; the key tests are
 `labeler_engine_parity` (a label's PnL equals the tick simulation's PnL for the same trade), a
 feature-causality test (truncating the future changes no feature) and bit-exact retraining.
+
+## P2 done (2026-12-08): triple-barrier labelling
+
+- `domain::label_long` (`crates/domain/src/labeling.rs`) replays one long candidate on the tick
+  tape under the venue's own rules: entry at the first buyer-initiated print after the latency,
+  barriers armed by the first print that crosses them, exit at the first seller-initiated print
+  after the latency, take profit at its limit with the maker fee. The result is per unit of
+  notional, so it does not depend on sizing. A trade the tape cannot finish is `Unresolved`, and an
+  entry with no buyer print before the deadline is `Unfilled`; neither carries a label.
+- `OrderIntent::barriers_from_fill` (opt-in, default off, so existing goldens are untouched)
+  re-bases the stop and take profit onto the real entry fill in the session and the bar engine.
+- `crates/backtest/tests/labeler_engine_parity.rs` is the realism guarantee: on 24 simulated
+  trades (8 stop, 7 take profit, 9 time barrier) the label and the tick simulation agree on entry
+  and exit time and price, on the exit reason and on the net return.
+- Known limits: the label assumes one print fills the order (true for BTCUSDT at this size, to be
+  rechecked if the size grows); the funding paid during the hold is not in the label (it is small
+  against the 0.4 % / 0.8 % fees at 24 to 96 h, and will be added as a feature or a cost in P4).

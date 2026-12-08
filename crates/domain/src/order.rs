@@ -70,6 +70,15 @@ pub struct OrderIntent {
     /// Whether the order must execute strictly as a Maker order (Post-Only).
     #[serde(default)]
     pub post_only: bool,
+    /// Whether the stop and take profit are distances from the signal price that the runner
+    /// re-bases onto the real entry fill (`stop_loss`/`take_profit` keep the distances the
+    /// strategy computed from `price`). `false` keeps them as absolute prices.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub barriers_from_fill: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 impl OrderIntent {
@@ -181,7 +190,28 @@ impl OrderIntent {
             order_type: OrderType::Market,
             time_in_force_bars: None,
             post_only: false,
+            barriers_from_fill: false,
         })
+    }
+
+    /// Asks the runner to place the stop and take profit at the same distances from the entry
+    /// fill that they are from `price`, instead of at their absolute prices.
+    pub fn with_barriers_from_fill(mut self) -> Self {
+        self.barriers_from_fill = true;
+        self
+    }
+
+    /// The intent with its barriers moved onto `fill` when [`Self::barriers_from_fill`] is set;
+    /// unchanged otherwise.
+    pub fn rebased_to_fill(mut self, fill: Decimal) -> Self {
+        if self.barriers_from_fill {
+            let shift = fill - self.price;
+            self.stop_loss += shift;
+            self.take_profit += shift;
+            self.price = fill;
+            self.barriers_from_fill = false;
+        }
+        self
     }
 
     /// This intent, for `instrument`.
@@ -350,6 +380,18 @@ impl Order {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn barriers_move_onto_the_fill_only_when_asked() {
+        let base = OrderIntent::new(0, Side::Buy, dec!(100), dec!(90), dec!(120), 1_000).unwrap();
+        assert_eq!(base.clone().rebased_to_fill(dec!(101)), base);
+
+        let moved = base.with_barriers_from_fill().rebased_to_fill(dec!(101));
+        assert_eq!(moved.price, dec!(101));
+        assert_eq!(moved.stop_loss, dec!(91));
+        assert_eq!(moved.take_profit, dec!(121));
+        assert!(!moved.barriers_from_fill);
+    }
+
     use super::*;
     use rust_decimal_macros::dec;
 
