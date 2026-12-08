@@ -25,4 +25,7 @@ pub enum DomainError {
     /// A time barrier that does not end after the decision.
     #[error("the time barrier must end after the decision: hold of {0} ms")]
     InvalidTimeBarrier(i64),
+    /// A tree model that is malformed or is given rows of the wrong width.
+    #[error("invalid tree model: {0}")]
+    InvalidModel(String),
 }

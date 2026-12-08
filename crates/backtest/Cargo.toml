@@ -12,6 +12,7 @@ domain.workspace = true
 ports.workspace = true
 strategies.workspace = true
 adapters.workspace = true
+ml.workspace = true
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -39,6 +40,10 @@ path = "src/bin/run_hpo.rs"
 [[bin]]
 name = "build_dataset"
 path = "src/bin/build_dataset.rs"
+
+[[bin]]
+name = "train"
+path = "src/bin/train.rs"
 
 [[bin]]
 name = "portfolio"

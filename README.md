@@ -23,6 +23,7 @@ classifier that scores hourly long-only trade presets as viable or not
 | `ports` | The traits and plain data the core uses: market data, execution, entropy, run recording, fill logs and progress. |
 | `strategies` | The strategy contract, the registry that names every strategy, and the reference breakout strategy. |
 | `application` | The session core that runs on any venue: the trading session, its driver, the exit lifecycle, the execution core and the tick simulation. |
+| `ml` | Training of the boosted-tree gate (the only crate with floats and `forust-ml`); exports a decimal `domain::TreeEnsemble`. |
 | `adapters` | Concrete ports: the Parquet tape store, the SQLite run store, the simulated venue and the Binance downloader (until WP-09). |
 | `backtest` | The bar engine, the optimizer, Monte Carlo and the binaries. The library names no adapter: `main.rs` and `wiring.rs` compose them. |
 
@@ -37,6 +38,7 @@ The architecture rules are tests in `crates/backtest/tests/architecture_contract
 - `ports` name no exchange and no storage format;
 - `domain` uses no `f32` or `f64`;
 - only `adapters` and the composition read the wall clock;
+- `forust-ml` and floating-point training live in `ml` alone (R12); `ml` depends only on `domain`;
 - runners dispatch through the strategy registry;
 - the crates a replay runs through (`domain`, `strategies`, `application`, `backtest`) use no
   `HashMap` or `HashSet`, so every replay iterates its state in the same order (R11).

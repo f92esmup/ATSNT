@@ -139,3 +139,34 @@ mean net return per trade after funding):
 Buying every candle loses money under both cost sets (the market had no free lunch in
 September and October). The question for P5 and P6 is whether the features can pick the candles
 whose net result is positive, and whether that survives a purge, an embargo and November.
+
+## P5 done (2026-12-08): training, determinism, decimal inference
+
+- `domain::tree_model`: `TreeEnsemble` evaluated in `Decimal` (split `value < threshold` goes left,
+  as in the trainer; sigmoid via `MathematicalOps`; trees validated on load: children after parents,
+  indices and feature counts in range).
+- Crate `ml` (depends only on `domain`; the only crate with `forust-ml` and floats, rule R12):
+  `dataset` (CSV text to column-major rows, `labeled` only, header checked), `model` (`GbdtParams`,
+  single-threaded and seeded `train`, `ModelFile`), `export` (forust trees to Decimal, rounded to
+  15 significant digits once), `metrics` (logloss, AUC, Brier, reliability).
+- `train` binary: checks the dataset against its manifest SHA-256; early stopping on the last 20 %
+  of the period with a 96 h purge; writes `model.json` and `report.json`. Calibration is measured,
+  not corrected.
+- Tests: byte-identical training, seed effect, decimal vs float probability within 1e-9 (also on
+  unseen rows), AUC > 0.9 on a synthetic rule, AUC about 0.5 on shuffled labels, early stopping,
+  model-file round trip and refusal of inconsistent trees.
+
+### First training run (Kraken costs, September to October 2026 only; November untouched)
+
+Two runs give the same `model.json` (sha256 `431995175c9e...a00`). Defaults: depth 3, rate 0.05,
+L2 10, subsample 0.8, early stopping 30.
+
+| Set | Rows | Base rate | Logloss | AUC | Brier |
+|---|---|---|---|---|---|
+| Trained (to 19 Oct, minus purge) | 3 225 | 0.202 | 0.492 | 0.785 | 0.157 |
+| Early stopping (last 20 %) | 879 | 0.180 | 0.475 | 0.427 | 0.149 |
+
+Reading: the early-stopping set stops the boosting at 2 trees and its AUC is below 0.5, so there
+is no out-of-sample ranking skill yet. The 0.785 training AUC comes mostly from the preset columns
+(preset A is viable far less often than B and C), not from candle features. This is the expected
+outcome for a 4.4 k-row pilot; P6 judges it properly with purged walk-forward folds and baselines.

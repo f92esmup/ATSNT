@@ -285,6 +285,7 @@ dependencies = [
  "clap",
  "domain",
  "indicatif",
+ "ml",
  "ports",
  "rand 0.8.8",
  "rayon",
@@ -665,6 +666,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "forust-ml"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "762656a13595f848e9318bbd06b50a734ecdb77dc75ccd9d29a1782b466714f4"
+dependencies = [
+ "log",
+ "rand 0.8.8",
+ "rayon",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
 ]
 
 [[package]]
@@ -1247,6 +1262,19 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ml"
+version = "0.1.0"
+dependencies = [
+ "domain",
+ "forust-ml",
+ "rust_decimal",
+ "rust_decimal_macros",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
 ]
 
 [[package]]

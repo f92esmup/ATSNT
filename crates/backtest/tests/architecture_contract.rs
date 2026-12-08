@@ -17,12 +17,13 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const WORKSPACE_CRATES: [&str; 6] = [
+const WORKSPACE_CRATES: [&str; 7] = [
     "domain",
     "ports",
     "strategies",
     "application",
     "adapters",
+    "ml",
     "backtest",
 ];
 
@@ -150,7 +151,45 @@ fn adapters_depend_only_on_the_domain_and_the_ports() {
 fn the_composition_crate_may_wire_every_other_crate() {
     assert_depends_only_on(
         "backtest",
-        &["domain", "ports", "strategies", "application", "adapters"],
+        &[
+            "domain",
+            "ports",
+            "strategies",
+            "application",
+            "adapters",
+            "ml",
+        ],
+    );
+}
+
+#[test]
+fn the_training_crate_depends_only_on_the_domain() {
+    assert_depends_only_on("ml", &["domain"]);
+}
+
+/// R12: the training library, and with it floating-point training, lives in `ml` alone. Every
+/// other crate sees a trained model only as the decimal `domain::TreeEnsemble`.
+#[test]
+fn only_the_training_crate_depends_on_the_training_library() {
+    let mut offenders = Vec::new();
+    for name in WORKSPACE_CRATES {
+        let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(name)
+            .join("Cargo.toml");
+        let text = fs::read_to_string(&manifest).expect("readable manifest");
+        let section = text.split("[dev-dependencies]").next().unwrap_or("");
+        if name != "ml" && section.contains("forust") {
+            offenders.push(format!("{name} depends on the training library"));
+        }
+        if name != "ml" {
+            offenders.extend(lines_naming(name, &["forust_ml"], |_| false));
+        }
+    }
+    assert!(
+        offenders.is_empty(),
+        "only `ml` may train:\n{}",
+        offenders.join("\n")
     );
 }
 
@@ -241,7 +280,7 @@ fn no_library_uses_anyhow() {
 #[test]
 fn deterministic_crates_use_no_hash_collections() {
     let mut offenders = Vec::new();
-    for name in ["domain", "strategies", "application", "backtest"] {
+    for name in ["domain", "strategies", "application", "ml", "backtest"] {
         offenders.extend(lines_naming(
             name,
             &["HashMap", "HashSet", "hash_map::", "hash_set::"],
@@ -405,7 +444,14 @@ fn the_domain_has_no_floating_point_types() {
 fn only_adapters_and_composition_read_the_wall_clock() {
     let wall_clock = ["SystemTime::now", "Utc::now", "Local::now"];
     let mut offenders = Vec::new();
-    for name in ["domain", "ports", "strategies", "application", "backtest"] {
+    for name in [
+        "domain",
+        "ports",
+        "strategies",
+        "application",
+        "ml",
+        "backtest",
+    ] {
         for (path, production) in production_sources(name) {
             if is_composition_root(&path) {
                 continue;

@@ -150,7 +150,7 @@ impl DatasetRow {
                 o.funding_cost.to_string(),
                 u8::from(o.viable).to_string(),
             ]),
-            None => fields.extend(std::iter::repeat_n(String::new(), 8)),
+            None => fields.extend(std::iter::repeat(String::new()).take(8)),
         }
         fields
     }
