@@ -7,7 +7,7 @@ Source of truth for the strategy. Written 2026-12-08 after the owner's decisions
 - Engine: `forust-ml` 0.8.1 (pure Rust GBDT) behind a `Classifier` trait; plan B is an own GBDT.
 - Repository: keep the infrastructure, retire the swarm (done: P1).
 - Examples: three presets per hourly candle, one example each, long only.
-- Presets (starting point, frozen before any result is seen): A SL 1.0 / TP 1.5 ATR, 24 h;
+- Presets (starting point; A was widened on 2026-12-08, see P4): A SL 1.0 / TP 4 ATR, 24 h;
   B SL 1.5 / TP 3 ATR, 48 h; C SL 2 / TP 6 ATR, 96 h.
 - Entry: market order at the first trade at or after close + 1 s (latency sensitivity 0.5 to 5 s).
   SL and TP are set on the real fill price: TP a limit (maker), SL a market stop (taker).
@@ -92,7 +92,7 @@ row, the builder cuts at the hour and splits volume by aggressor.
 - Data: Binance USD-M BTCUSDT aggTrades, 22 to 31 August (warm-up only), September, October and
   November 2026 (139.7 M trades), and the monthly funding history. Files live in `data/`
   (git-ignored); the build is reproducible from `fetch_data` plus the funding CSVs.
-- Pre-registered hashes (SHA-256 of the CSV):
+- Superseded hashes (built with the first preset A, see the update below):
   - training, decisions 2026-09-01 to 2026-11-01, 4,392 rows:
     `3ef59dc8ab2457fcf7a910c40c3c26986ba8d647a1882632508ba272c870bbc6`
   - validation, decisions in November, 2,160 rows:
@@ -108,3 +108,34 @@ row, the builder cuts at the hour and splits volume by aggressor.
 - Consequence for the design: preset A is nearly never viable at these costs, so a classifier
   trained on it learns "never". Whether to widen it is an open decision of the owner (see the
   conversation of 2026-12-08); changing it counts as one more trial in the deflated statistics.
+
+### P4 update (2026-12-08): preset A widened, Binance-cost sensitivity set
+
+Owner's decision after the training facts above: preset A became **SL 1.0 / TP 4 ATR, 24 h**
+(a take profit near 3.5 ATR is the least that can clear 1.2 % of cost). It was changed after
+reading the training data and before reading the validation data; it counts as one extra trial
+in the deflated statistics. The datasets were rebuilt, and a sensitivity set with Binance costs
+(taker 0.05 %, maker 0.02 %) was built next to the Kraken-cost one. The decision stays on the
+Kraken costs.
+
+Pre-registered hashes (SHA-256 of the CSV, 2026-12-08):
+
+| Dataset | Rows | SHA-256 |
+|---|---|---|
+| train Kraken costs, Sep-Oct | 4,392 | `c7aafd4cf1e94ee8b55f998c48d18b7df3270c5d862563f6c895201905690b2b` |
+| validation Kraken costs, Nov | 2,160 | `eaaa683a57a31a97d06b2998fe7a27537f4f46f128e92c0fc862f971d133dea2` |
+| train Binance costs, Sep-Oct | 4,392 | `b808ae786ace067b8e235bd1220a721610cd5e809e421f4a3fd27129f0ee1cdf` |
+| validation Binance costs, Nov | 2,160 | `824ba5f25690adad9be4c71d51b7a4b3015c94bf43a89efa75bf64cc9ac12ef9` |
+
+The validation sets have not been read. Training facts (viable share after fees and funding;
+mean net return per trade after funding):
+
+| Preset | Kraken costs: viable | mean net | Binance costs: viable | mean net |
+|---|---|---|---|---|
+| A | 11.7 % | -1.55 % | 28.6 % | -0.10 % |
+| B | 23.4 % | -1.46 % | 37.0 % | -0.08 % |
+| C | 21.9 % | -1.60 % | 25.3 % | -0.19 % |
+
+Buying every candle loses money under both cost sets (the market had no free lunch in
+September and October). The question for P5 and P6 is whether the features can pick the candles
+whose net result is positive, and whether that survives a purge, an embargo and November.
