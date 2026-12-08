@@ -36,14 +36,6 @@ name = "run_hpo"
 path = "src/bin/run_hpo.rs"
 
 [[bin]]
-name = "calibrate_feeds"
-path = "src/bin/calibrate_feeds.rs"
-
-[[bin]]
-name = "prune_swarm"
-path = "src/bin/prune_swarm.rs"
-
-[[bin]]
 name = "portfolio"
 path = "src/bin/portfolio.rs"
 

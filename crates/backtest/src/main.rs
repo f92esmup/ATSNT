@@ -39,7 +39,7 @@ struct Args {
     #[arg(short, long, default_value = "data/sample_trades.csv")]
     data: PathBuf,
 
-    /// Optional path to JSON strategy configuration (e.g. configs/hpo_btcusdt_2026.json)
+    /// Optional path to JSON strategy configuration (e.g. a strategy artifact)
     #[arg(short, long, visible_alias = "strategy-config")]
     config: Option<PathBuf>,
 

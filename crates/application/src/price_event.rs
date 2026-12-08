@@ -1,5 +1,5 @@
 //! Price events: what the execution core trades against (strategy spec
-//! `docs/strategy/03-swarm-consensus.md` §3.5 and §11.1).
+//! `docs/archive/strategy/03-swarm-consensus-clasificador.md` §3.5 and §11.1).
 //!
 //! A price event is an OHLC bucket of trades. At trade resolution it is one trade; in HPO it is a
 //! fixed-width bucket of trades ([`bucket_trades`]).

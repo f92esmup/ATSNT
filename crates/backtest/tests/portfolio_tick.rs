@@ -14,15 +14,15 @@ use domain::{
     Decision, InstrumentId, MarketEvent, MarketType, OrderIntent, Side, StrategyView, Trade,
 };
 use rust_decimal_macros::dec;
-use strategies::{OptimizableStrategy, Strategy, SwarmConfig, SwarmConsensusStrategy};
-use support::swarm::{account, busy_policy, shared, swarm_trades};
+use strategies::{BreakoutShared, OptimizableStrategy, ReferenceBreakout, Strategy};
+use support::reference::{account, busy_policy, reference_trades, shared};
 
 const BTC: InstrumentId = InstrumentId::from_static("BTCUSDT");
 const ETH: InstrumentId = InstrumentId::from_static("ETHUSDT");
 
-fn swarm(allow_short: bool) -> SwarmConsensusStrategy {
-    SwarmConsensusStrategy::from_config(
-        &SwarmConfig {
+fn swarm(allow_short: bool) -> ReferenceBreakout {
+    ReferenceBreakout::from_config(
+        &BreakoutShared {
             allow_short,
             ..shared()
         },
@@ -63,7 +63,7 @@ async fn portfolio_run(allow_short: bool, trades: &[Trade]) -> (BacktestMetrics,
 
 #[tokio::test]
 async fn on_one_instrument_the_portfolio_simulation_is_the_single_simulation() {
-    let trades = swarm_trades(90);
+    let trades = reference_trades(90);
     for allow_short in [true, false] {
         let (single_metrics, single_trades) = single_run(allow_short, &trades).await;
         let (metrics, mut trades) = portfolio_run(allow_short, &trades).await;
@@ -167,5 +167,5 @@ async fn two_positions_hold_both_instruments_on_one_wallet() {
 
 #[test]
 fn the_swarm_needs_its_warm_up_on_every_route() {
-    assert!(SwarmConsensusStrategy::warm_up_ms(&shared()) > 0);
+    assert!(ReferenceBreakout::warm_up_ms(&shared()) > 0);
 }

@@ -8,7 +8,6 @@ mod contract;
 pub mod reference_breakout;
 pub mod registry;
 pub mod strategy;
-pub mod swarm_consensus;
 
 pub use reference_breakout::{
     BreakoutConfig, BreakoutExtractor, BreakoutSample, BreakoutShared, BreakoutSpace,
@@ -21,8 +20,4 @@ pub use registry::{
 pub use strategy::{
     Decision, FeatureExtractor, HyperparameterSpace, MarketEvent, MarketType, OptimizableStrategy,
     PositionView, Strategy, StrategyScope, StrategyView,
-};
-pub use swarm_consensus::{
-    Agent, FeedVote, FeedWeights, FeedWeightsError, PolicyConfig, PriorParam, SwarmConfig,
-    SwarmConsensusStrategy, SwarmEnsemble, SwarmPolicySpace, SwarmPriorsConfig,
 };

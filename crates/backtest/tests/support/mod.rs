@@ -7,7 +7,7 @@
 
 #![allow(dead_code)]
 
-pub mod swarm;
+pub mod reference;
 
 use domain::{Side, Trade};
 use rand::rngs::StdRng;

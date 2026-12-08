@@ -1,26 +1,19 @@
 # ATSNT: Algorithmic Trading System, Native in Rust
 
-ATSNT is a local research engine written in Rust. It backtests and optimizes one strategy, the
-swarm consensus, on tick data. The plan is to trade that strategy on Kraken spot in EUR, long
-only and without leverage, once its economics pass the gates in
-[`docs/plan`](docs/plan/refactor-local-kraken.md).
+ATSNT is a local research engine written in Rust. It backtests strategies on tick data with a
+deterministic, friction-aware simulator. The next strategy is `xgb_gate`: a gradient-boosted
+classifier that scores hourly long-only trade presets as viable or not
+([`docs/plan/xgb-gate.md`](docs/plan/xgb-gate.md)).
 
 ## Status
 
-- **Stage:** the refactor is complete: batch 1 (the swarm-only refactor) and batch 2 (gate A,
-  cleanup and the SQLite run store) are done, and the hexagonal consolidation followed them (an
-  `application` crate, one pre-trade gate, a venue that only executes). The only registered
-  strategy so far is `swarm_consensus`; since 2026-11-19 the repository is being prepared to host
-  more ([`docs/plan/plan-nuevas-estrategias.md`](docs/plan/plan-nuevas-estrategias.md)). The
-  swarm is a classifier that emits triple-barrier entries, on spot (long only) or USD-M perpetuals. The cleanup branch removes the Binance execution path and its
-  binaries (L3N) and is merged into `main`. A Kraken client from an earlier branch, `feat/kraken-eur-spot-portfolio`,
-  is archived as the tag `archive/kraken-eur-spot-portfolio`; it does not merge with this refactor.
-  See [`HANDOFF.md`](HANDOFF.md).
-- **Gates:** G0, the plan, is approved. GA, the economics screen on a perpetual BTCUSDT proxy, did
-  not pass on 2026-10-31 (`docs/plan/resultado-prueba-a.md`). Plan v4 therefore stops the Kraken
-  route: GB (Kraken data, twelve months, walk-forward and DSR) and GP (paper trading) do not start.
-- **Not built:** any exchange adapter. The Binance execution path was removed in L3N, so no binary
-  sends orders. The Kraken route is stopped (see above).
+- **2026-12-08:** the swarm consensus strategy, its binaries (`calibrate_feeds`, `prune_swarm`),
+  configs and `scripts/gate_a.sh` were retired (GA did not pass, `docs/plan/resultado-prueba-a.md`).
+  Their documentation is in [`docs/archive`](docs/archive/README.md) and the code in git history
+  (commit `7df1a23` and earlier). The engine's regression tests now run on
+  `reference_breakout`, a small hourly channel-breakout strategy that makes no claim of edge.
+  Goldens were regenerated for it: the engine itself did not change in this step.
+- **Not built:** any exchange adapter or live loop. The Kraken route is stopped.
 
 ## Architecture
 
@@ -28,7 +21,7 @@ only and without leverage, once its economics pass the gates in
 |---|---|
 | `domain` | Pure rules: orders, positions, risk, the pre-trade gate, fees, accounting and metrics. No I/O and no floats. |
 | `ports` | The traits and plain data the core uses: market data, execution, entropy, run recording, fill logs and progress. |
-| `strategies` | The strategy contract, the registry that names every strategy, and the swarm consensus strategy with its analytics. |
+| `strategies` | The strategy contract, the registry that names every strategy, and the reference breakout strategy. |
 | `application` | The session core that runs on any venue: the trading session, its driver, the exit lifecycle, the execution core and the tick simulation. |
 | `adapters` | Concrete ports: the Parquet tape store, the SQLite run store, the simulated venue and the Binance downloader (until WP-09). |
 | `backtest` | The bar engine, the optimizer, Monte Carlo and the binaries. The library names no adapter: `main.rs` and `wiring.rs` compose them. |

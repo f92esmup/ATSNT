@@ -1,6 +1,6 @@
-//! Characterisation (golden) tests of the swarm's execution.
+//! Characterisation (golden) tests of the reference strategy's execution.
 //!
-//! Two routes run the swarm on the same deterministic tape, each once allowed to short and once
+//! Two routes run the reference strategy on the same deterministic tape, each once allowed to short and once
 //! long-only: the per-trade route that `backtest` runs for a trade-consuming strategy (the bar
 //! fill model over trades, `crates/backtest/src/main.rs`), and the tick-level simulation. The
 //! closed trades and metrics of each run are pinned byte for byte.
@@ -21,10 +21,10 @@ use domain::{PositionSide, Trade};
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
 use serde::Serialize;
-use strategies::{MarketEvent, OptimizableStrategy, Strategy, SwarmConfig, SwarmConsensusStrategy};
-use support::swarm::{account, busy_policy, shared, swarm_trades};
+use strategies::{BreakoutShared, MarketEvent, OptimizableStrategy, ReferenceBreakout, Strategy};
+use support::reference::{account, busy_policy, reference_trades, shared};
 
-/// Ninety days: the swarm makes no trade on a one-day tape; on this one its first trade lands around
+/// Ninety days: the reference strategy makes no trade on a one-day tape; on this one its first trade lands around
 /// day 17.
 const DAYS: i64 = 90;
 const CAPITAL: Decimal = dec!(5000);
@@ -38,14 +38,14 @@ struct Outcome<'a> {
 }
 
 /// The shared swarm settings with the given direction rule.
-fn swarm_config(allow_short: bool) -> SwarmConfig {
-    SwarmConfig {
+fn swarm_config(allow_short: bool) -> BreakoutShared {
+    BreakoutShared {
         allow_short,
         ..shared()
     }
 }
 
-/// The swarm's account at the CLI's `--capital 5000`.
+/// The reference strategy's account at the CLI's `--capital 5000`.
 fn account_at_capital() -> BacktestConfig {
     BacktestConfig {
         initial_capital: CAPITAL,
@@ -87,10 +87,9 @@ fn assert_golden<T: Serialize>(name: &str, value: &T) {
 /// The per-trade route: every trade goes to the engine, which asks the strategy for a decision
 /// on each one, as `backtest` does for a trade-consuming strategy.
 fn per_trade_run(allow_short: bool) -> (BacktestMetrics, Vec<ClosedTrade>) {
-    let trades: Vec<Trade> = swarm_trades(DAYS);
-    let mut strategy =
-        SwarmConsensusStrategy::from_config(&swarm_config(allow_short), busy_policy())
-            .expect("swarm builds");
+    let trades: Vec<Trade> = reference_trades(DAYS);
+    let mut strategy = ReferenceBreakout::from_config(&swarm_config(allow_short), busy_policy())
+        .expect("swarm builds");
     let mut engine = BacktestEngine::new(account_at_capital());
     let mut last_price = Decimal::ZERO;
     for trade in &trades {
@@ -112,9 +111,9 @@ fn per_trade_run(allow_short: bool) -> (BacktestMetrics, Vec<ClosedTrade>) {
 
 /// The tick-level simulation: the same tape through the venue with order latency.
 async fn tick_run(allow_short: bool) -> (BacktestMetrics, Vec<ClosedTrade>) {
-    let trades: Vec<Trade> = swarm_trades(DAYS);
+    let trades: Vec<Trade> = reference_trades(DAYS);
     let account = account_at_capital();
-    let strategy = SwarmConsensusStrategy::from_config(&swarm_config(allow_short), busy_policy())
+    let strategy = ReferenceBreakout::from_config(&swarm_config(allow_short), busy_policy())
         .expect("swarm builds");
     let config = TickSimulationConfig {
         backtest: account,
@@ -139,7 +138,7 @@ fn has_short(trades: &[ClosedTrade]) -> bool {
 fn pin(name: &str, metrics: &BacktestMetrics, trades: &[ClosedTrade]) {
     assert!(
         !trades.is_empty(),
-        "{name}: the swarm closes trades on this tape"
+        "{name}: the reference strategy closes trades on this tape"
     );
     assert_golden(name, &Outcome { metrics, trades });
 }
@@ -151,7 +150,7 @@ fn per_trade_route_long_only_matches_its_snapshot() {
         !has_short(&trades),
         "a long-only swarm never closes a short"
     );
-    pin("swarm_trade_long_only", &metrics, &trades);
+    pin("reference_trade_long_only", &metrics, &trades);
 }
 
 #[test]
@@ -161,7 +160,7 @@ fn per_trade_route_with_shorts_matches_its_snapshot() {
         has_short(&trades),
         "the shorting swarm closes at least one short on this tape"
     );
-    pin("swarm_trade_both_sides", &metrics, &trades);
+    pin("reference_trade_both_sides", &metrics, &trades);
 }
 
 #[tokio::test]
@@ -171,7 +170,7 @@ async fn tick_route_long_only_matches_its_snapshot() {
         !has_short(&trades),
         "a long-only swarm never closes a short"
     );
-    pin("swarm_tick_long_only", &metrics, &trades);
+    pin("reference_tick_long_only", &metrics, &trades);
 }
 
 #[tokio::test]
@@ -181,5 +180,5 @@ async fn tick_route_with_shorts_matches_its_snapshot() {
         has_short(&trades),
         "the shorting swarm closes at least one short on this tape"
     );
-    pin("swarm_tick_both_sides", &metrics, &trades);
+    pin("reference_tick_both_sides", &metrics, &trades);
 }

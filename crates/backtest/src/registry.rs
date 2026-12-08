@@ -402,11 +402,11 @@ mod tests {
     ) -> std::path::PathBuf {
         let mut artifact = serde_json::json!({
             "schema_version": "1.0",
-            "strategy_id": "swarm_consensus",
+            "strategy_id": "reference_breakout",
             "symbol": "BTCUSDT",
             "market_type": "usd_m_perpetual",
             "sampling": {"type": "trades", "price_bucket_ms": 1000},
-            "strategy_config": serde_json::to_value(strategies::PolicyConfig::default()).unwrap(),
+            "strategy_config": serde_json::to_value(strategies::BreakoutConfig::default()).unwrap(),
             "execution_context": serde_json::to_value(crate::BacktestConfig::default()).unwrap(),
         });
         if let Some(card) = scorecard {
@@ -422,17 +422,18 @@ mod tests {
         artifact["hpo_scorecard"].clone()
     }
 
-    fn swarm_shared(calibration_end_ms: i64) -> strategies::SwarmConfig {
-        strategies::SwarmConfig {
+    fn breakout_shared(calibration_end_ms: i64) -> strategies::BreakoutShared {
+        strategies::BreakoutShared {
             calibration_end_ms,
-            ..strategies::SwarmConfig::default()
+            allow_short: true,
+            ..strategies::BreakoutShared::default()
         }
     }
 
     #[test]
     fn a_losing_artifact_is_refused_unless_explicitly_allowed() {
         let path = artifact_with_scorecard("losing.json", Some(losing_scorecard()));
-        let loaded = load_strategy("swarm", Some(&path)).unwrap();
+        let loaded = load_strategy("breakout", Some(&path)).unwrap();
 
         let refused = loaded
             .ensure_deployable(DeploymentPolicy::Enforce)
@@ -454,17 +455,17 @@ mod tests {
         let artifact = artifact_with_scorecard("no-card.json", None);
         let bare = temp_file(
             "bare-gate.json",
-            &serde_json::to_string(&strategies::PolicyConfig::default()).unwrap(),
+            &serde_json::to_string(&strategies::BreakoutConfig::default()).unwrap(),
         );
 
         for path in [artifact, bare] {
-            let loaded = load_strategy("swarm", Some(&path)).unwrap();
+            let loaded = load_strategy("breakout", Some(&path)).unwrap();
             assert_eq!(
                 loaded.ensure_deployable(DeploymentPolicy::Enforce).unwrap(),
                 None
             );
         }
-        let default = load_strategy("swarm", None).unwrap();
+        let default = load_strategy("breakout", None).unwrap();
         assert_eq!(
             default
                 .ensure_deployable(DeploymentPolicy::Enforce)
@@ -475,7 +476,7 @@ mod tests {
 
     #[test]
     fn an_override_that_changes_nothing_says_so() {
-        let loaded = load_strategy("swarm", None).unwrap();
+        let loaded = load_strategy("breakout", None).unwrap();
 
         let notice = loaded
             .ensure_deployable(DeploymentPolicy::AllowUnproven)
@@ -490,30 +491,30 @@ mod tests {
 
     #[test]
     fn without_a_file_a_strategy_loads_its_own_default_hyperparameters() {
-        let loaded = load_strategy("swarm", None).unwrap();
+        let loaded = load_strategy("breakout", None).unwrap();
 
-        assert_eq!(loaded.strategy_id, "swarm_consensus");
+        assert_eq!(loaded.strategy_id, "reference_breakout");
         assert_eq!(loaded.source, ConfigSource::Default);
         assert_eq!(
             loaded.config_json,
-            serde_json::to_value(strategies::PolicyConfig::default()).unwrap()
+            serde_json::to_value(strategies::BreakoutConfig::default()).unwrap()
         );
-        assert!(loaded.report_lines()[0].starts_with("[*] Using default swarm_consensus"));
+        assert!(loaded.report_lines()[0].starts_with("[*] Using default reference_breakout"));
     }
 
     #[test]
     fn an_artifact_supplies_its_symbol_market_and_execution_context() {
         let artifact = format!(
-            r#"{{"schema_version":"1.0","strategy_id":"swarm_consensus","symbol":"ETHUSDT","market_type":"usd_m_perpetual","sampling":{{"type":"trades","price_bucket_ms":1000}},"strategy_config":{},"execution_context":{}}}"#,
-            serde_json::to_string(&strategies::PolicyConfig::default()).unwrap(),
+            r#"{{"schema_version":"1.0","strategy_id":"reference_breakout","symbol":"ETHUSDT","market_type":"usd_m_perpetual","sampling":{{"type":"trades","price_bucket_ms":1000}},"strategy_config":{},"execution_context":{}}}"#,
+            serde_json::to_string(&strategies::BreakoutConfig::default()).unwrap(),
             serde_json::to_string(&BacktestConfig::default()).unwrap(),
         );
         let path = temp_file("artifact.json", &artifact);
 
-        let loaded = load_strategy("swarm", Some(&path)).unwrap();
+        let loaded = load_strategy("breakout", Some(&path)).unwrap();
         std::fs::remove_file(&path).unwrap();
 
-        assert_eq!(loaded.strategy_id, "swarm_consensus");
+        assert_eq!(loaded.strategy_id, "reference_breakout");
         assert_eq!(loaded.symbol.as_deref(), Some("ETHUSDT"));
         assert_eq!(loaded.market_type, Some(MarketType::UsdMPerpetual));
         assert_eq!(loaded.execution_context, Some(BacktestConfig::default()));
@@ -526,10 +527,10 @@ mod tests {
     fn a_bare_hyperparameter_file_still_loads() {
         let path = temp_file(
             "bare.json",
-            &serde_json::to_string(&strategies::PolicyConfig::default()).unwrap(),
+            &serde_json::to_string(&strategies::BreakoutConfig::default()).unwrap(),
         );
 
-        let loaded = load_strategy("swarm", Some(&path)).unwrap();
+        let loaded = load_strategy("breakout", Some(&path)).unwrap();
         std::fs::remove_file(&path).unwrap();
 
         assert_eq!(loaded.source, ConfigSource::Bare);
@@ -539,27 +540,30 @@ mod tests {
     #[test]
     fn the_artifact_id_is_honoured_and_aliases_resolve() {
         let path = temp_file(
-            "swarm-artifact.json",
-            r#"{"strategy_id":"swarm","schema_version":"1.0"}"#,
+            "breakout-artifact.json",
+            r#"{"strategy_id":"breakout","schema_version":"1.0"}"#,
         );
 
         // Nothing on the command line, or the same strategy under another spelling: fine.
         assert_eq!(
             resolve_strategy_id(None, Some(&path)).unwrap(),
-            "swarm_consensus"
+            "reference_breakout"
         );
         assert_eq!(
-            resolve_strategy_id(Some("swarm_consensus"), Some(&path)).unwrap(),
-            "swarm_consensus"
+            resolve_strategy_id(Some("reference_breakout"), Some(&path)).unwrap(),
+            "reference_breakout"
         );
         std::fs::remove_file(&path).unwrap();
         assert_eq!(
-            resolve_strategy_id(Some("swarm"), None).unwrap(),
-            "swarm_consensus"
+            resolve_strategy_id(Some("breakout"), None).unwrap(),
+            "reference_breakout"
         );
         // With one registered strategy, naming none picks it.
-        assert_eq!(strategies::strategy_ids(), ["swarm_consensus"]);
-        assert_eq!(resolve_strategy_id(None, None).unwrap(), "swarm_consensus");
+        assert_eq!(strategies::strategy_ids(), ["reference_breakout"]);
+        assert_eq!(
+            resolve_strategy_id(None, None).unwrap(),
+            "reference_breakout"
+        );
     }
 
     #[test]
@@ -571,7 +575,7 @@ mod tests {
 
         for message in [by_name, by_id] {
             assert!(message.contains("Unknown strategy 'nope'"));
-            assert!(message.contains("swarm_consensus"));
+            assert!(message.contains("reference_breakout"));
         }
     }
 
@@ -579,25 +583,25 @@ mod tests {
     fn the_shared_config_flag_reaches_the_strategy() {
         let shared = temp_file(
             "shared-flag.json",
-            &serde_json::to_string(&swarm_shared(7)).unwrap(),
+            &serde_json::to_string(&breakout_shared(7)).unwrap(),
         );
 
-        let loaded = load_strategy_with_shared("swarm", None, Some(&shared)).unwrap();
+        let loaded = load_strategy_with_shared("breakout", None, Some(&shared)).unwrap();
         std::fs::remove_file(&shared).unwrap();
 
-        assert_eq!(loaded.strategy_id, "swarm_consensus");
+        assert_eq!(loaded.strategy_id, "reference_breakout");
         assert_eq!(
             loaded.shared_config_json,
-            Some(serde_json::to_value(swarm_shared(7)).unwrap())
+            Some(serde_json::to_value(breakout_shared(7)).unwrap())
         );
     }
 
     #[test]
     fn without_a_shared_config_the_strategy_default_is_used() {
-        let loaded = load_strategy("swarm", None).unwrap();
+        let loaded = load_strategy("breakout", None).unwrap();
         assert_eq!(
             loaded.shared_config_json,
-            Some(serde_json::to_value(strategies::SwarmConfig::default()).unwrap())
+            Some(serde_json::to_value(strategies::BreakoutShared::default()).unwrap())
         );
     }
 
@@ -605,27 +609,27 @@ mod tests {
     fn the_artifact_shared_config_comes_first_and_a_contradicting_flag_is_refused() {
         let artifact = serde_json::json!({
             "schema_version": "1.0",
-            "strategy_id": "swarm_consensus",
+            "strategy_id": "reference_breakout",
             "symbol": "BTCUSDT",
             "market_type": "usd_m_perpetual",
             "sampling": {"type": "trades", "price_bucket_ms": 1000},
-            "strategy_config": serde_json::to_value(strategies::PolicyConfig::default()).unwrap(),
+            "strategy_config": serde_json::to_value(strategies::BreakoutConfig::default()).unwrap(),
             "execution_context": serde_json::to_value(BacktestConfig::default()).unwrap(),
-            "shared_config": serde_json::to_value(swarm_shared(5)).unwrap(),
+            "shared_config": serde_json::to_value(breakout_shared(5)).unwrap(),
         });
-        let artifact = temp_file("swarm-artifact.json", &artifact.to_string());
+        let artifact = temp_file("breakout-shared-artifact.json", &artifact.to_string());
         let same = temp_file(
             "shared-same.json",
-            &serde_json::to_string(&swarm_shared(5)).unwrap(),
+            &serde_json::to_string(&breakout_shared(5)).unwrap(),
         );
         let other = temp_file(
             "shared-other.json",
-            &serde_json::to_string(&swarm_shared(9)).unwrap(),
+            &serde_json::to_string(&breakout_shared(9)).unwrap(),
         );
 
-        let from_artifact = load_strategy("swarm", Some(&artifact)).unwrap();
-        let agreeing = load_strategy_with_shared("swarm", Some(&artifact), Some(&same)).unwrap();
-        let refused = load_strategy_with_shared("swarm", Some(&artifact), Some(&other))
+        let from_artifact = load_strategy("breakout", Some(&artifact)).unwrap();
+        let agreeing = load_strategy_with_shared("breakout", Some(&artifact), Some(&same)).unwrap();
+        let refused = load_strategy_with_shared("breakout", Some(&artifact), Some(&other))
             .err()
             .unwrap()
             .to_string();
@@ -633,7 +637,7 @@ mod tests {
             std::fs::remove_file(path).unwrap();
         }
 
-        let expected = Some(serde_json::to_value(swarm_shared(5)).unwrap());
+        let expected = Some(serde_json::to_value(breakout_shared(5)).unwrap());
         assert_eq!(from_artifact.shared_config_json, expected);
         assert_eq!(agreeing.shared_config_json, expected);
         assert!(refused.contains("--shared-config"), "{refused}");
@@ -644,7 +648,7 @@ mod tests {
     fn a_file_that_is_no_configuration_is_rejected_instead_of_misread() {
         let path = temp_file("wrong.json", r#"{"unrelated": true}"#);
 
-        let result = load_strategy("swarm", Some(&path));
+        let result = load_strategy("breakout", Some(&path));
         std::fs::remove_file(&path).unwrap();
 
         assert!(result.is_err());
@@ -654,12 +658,12 @@ mod tests {
     fn a_spot_run_narrows_the_shared_configuration_and_says_so() {
         let shared = temp_file(
             "spot-shared.json",
-            &serde_json::to_string(&swarm_shared(7)).unwrap(),
+            &serde_json::to_string(&breakout_shared(7)).unwrap(),
         );
-        assert!(swarm_shared(7).allow_short);
+        assert!(breakout_shared(7).allow_short);
 
         let perpetual = crate::wiring::load_strategy_for_market(
-            "swarm",
+            "breakout",
             None,
             Some(&shared),
             Some(MarketType::UsdMPerpetual),
@@ -668,7 +672,7 @@ mod tests {
         assert_eq!(perpetual.narrowed_for_market, None);
 
         let spot = crate::wiring::load_strategy_for_market(
-            "swarm",
+            "breakout",
             None,
             Some(&shared),
             Some(MarketType::Spot),

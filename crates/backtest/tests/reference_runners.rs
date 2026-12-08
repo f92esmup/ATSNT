@@ -1,6 +1,6 @@
 //! The runners on a trade-consuming strategy (`odd/tasks/swarm-consensus.md`, T7.2 and T7.3):
 //! the HPO tape of price buckets with its warm-up and calibration checks, `run_hpo`, and the
-//! `backtest` CLI at trade resolution, all on a deterministic synthetic tape of the swarm.
+//! `backtest` CLI at trade resolution, all on a deterministic synthetic tape of the reference strategy.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -13,41 +13,31 @@ use backtest::{
 use domain::Trade;
 use rust_decimal_macros::dec;
 use strategies::{
-    OptimizableStrategy, PolicyConfig, SwarmConfig, SwarmConsensusStrategy, SwarmPolicySpace,
+    BreakoutConfig, BreakoutShared, BreakoutSpace, OptimizableStrategy, ReferenceBreakout,
 };
 
 mod support;
-use support::swarm::{account, busy_policy, shared, swarm_trades, DAY_MS, START_MS};
+use support::reference::{account, busy_policy, reference_trades, shared, DAY_MS, START_MS};
 
 const BUCKET_MS: i64 = 1_000;
 
-/// The swarm's declared warm-up.
+/// The reference strategy's declared warm-up.
 fn warm_up_ms() -> i64 {
-    SwarmConsensusStrategy::warm_up_ms(&SwarmConfig::default())
+    ReferenceBreakout::warm_up_ms(&BreakoutShared::default())
 }
 const EMBARGO_MS: i64 = 5_000;
 
-fn space() -> SwarmPolicySpace {
-    SwarmPolicySpace {
-        threshold_bases: vec![dec!(0.05), dec!(0.10)],
-        base_risks: vec![dec!(0.002)],
-        risk_increments: vec![dec!(0.002)],
-        stop_atr_multipliers: vec![dec!(1.0)],
-        take_profit_atr_multipliers: vec![dec!(2.0)],
-        breakeven_atr_multipliers: vec![None],
-        trailing_atr_multipliers: vec![None],
-        feed_weights_options: vec![None],
-        macro_trend_filter_options: vec![false],
-        macro_slope_min_options: vec![dec!(0)],
-        short_threshold_delta_options: vec![dec!(0)],
-        decay_horizon_options: vec![14400],
-        max_risk: dec!(0.05),
+fn space() -> BreakoutSpace {
+    BreakoutSpace {
+        stop_atrs: vec![dec!(1), dec!(1.5)],
+        take_profit_atrs: vec![dec!(1.5), dec!(3)],
+        hold_hours: vec![24],
     }
 }
 
-fn ranking(trades: &[Trade]) -> Vec<CandidateEvaluation<PolicyConfig>> {
+fn ranking(trades: &[Trade]) -> Vec<CandidateEvaluation<BreakoutConfig>> {
     let shared = shared();
-    let tape = trade_tape::<SwarmConsensusStrategy>(&shared, trades.to_vec(), BUCKET_MS)
+    let tape = trade_tape::<ReferenceBreakout>(&shared, trades.to_vec(), BUCKET_MS)
         .expect("tape builds")
         .after_warm_up(warm_up_ms())
         .expect("the tape has its warm-up");
@@ -60,7 +50,7 @@ fn ranking(trades: &[Trade]) -> Vec<CandidateEvaluation<PolicyConfig>> {
         },
     )
     .expect("folds");
-    WalkForwardOptimizer::<SwarmConsensusStrategy>::new(account(), space())
+    WalkForwardOptimizer::<ReferenceBreakout>::new(account(), space())
         .with_shared_config(shared)
         .with_min_trades_per_fold(0)
         .run_optimization_on_tape(&tape, &folds, 10)
@@ -69,11 +59,11 @@ fn ranking(trades: &[Trade]) -> Vec<CandidateEvaluation<PolicyConfig>> {
 
 #[test]
 fn a_trade_tape_hpo_ranks_deterministically() {
-    let trades = swarm_trades(90);
+    let trades = reference_trades(90);
     let first = ranking(&trades);
     let second = ranking(&trades);
 
-    assert_eq!(first.len(), 2);
+    assert_eq!(first.len(), 4);
     assert!(
         first.iter().any(|e| e.total_oos_trades > 0),
         "the busy policy trades out of sample"
@@ -86,7 +76,7 @@ fn a_trade_tape_hpo_ranks_deterministically() {
 
 #[test]
 fn trade_folds_respect_the_embargo() {
-    let tape = trade_tape::<SwarmConsensusStrategy>(&shared(), swarm_trades(90), BUCKET_MS)
+    let tape = trade_tape::<ReferenceBreakout>(&shared(), reference_trades(90), BUCKET_MS)
         .unwrap()
         .after_warm_up(warm_up_ms())
         .unwrap();
@@ -108,20 +98,20 @@ fn trade_folds_respect_the_embargo() {
         let test_start = tape.prices()[fold.test_range.start].start_ms;
         assert!(test_start - train_end > EMBARGO_MS, "{fold:?}");
     }
-    // The evaluated tape starts after 70 days of data, with the swarm already warm.
+    // The evaluated tape starts after the warm-up, with the reference strategy already warm.
     assert!(tape.prices()[0].start_ms >= START_MS + warm_up_ms());
     assert!(!tape.features().is_empty());
 }
 
 #[test]
-fn a_tape_without_seventy_days_of_warm_up_is_refused() {
-    let message = trade_tape::<SwarmConsensusStrategy>(&shared(), swarm_trades(60), BUCKET_MS)
+fn a_tape_shorter_than_the_warm_up_is_refused() {
+    let message = trade_tape::<ReferenceBreakout>(&shared(), reference_trades(1), BUCKET_MS)
         .unwrap()
         .after_warm_up(warm_up_ms())
         .unwrap_err()
         .to_string();
     assert!(
-        message.starts_with("the data window gives the strategy less than 70 days of warm-up"),
+        message.starts_with("the data window gives the strategy less than"),
         "{message}"
     );
 }
@@ -141,7 +131,7 @@ async fn a_backtest_records_the_strategy_audit_only_when_there_is_one() {
         RunSpec, RunType, SamplingConfig,
     };
     let spec = RunSpec {
-        strategy_id: "swarm_consensus".to_string(),
+        strategy_id: "reference_breakout".to_string(),
         symbol: "BTCUSDT".to_string(),
         market_type: strategies::MarketType::UsdMPerpetual,
         sampling: SamplingConfig::Trades {
@@ -226,7 +216,7 @@ fn run_hpo(data: &Path, output: &Path, extra: &[&str]) -> Output {
         .arg(output)
         .args([
             "--strategy",
-            "swarm_consensus",
+            "reference_breakout",
             "--folds",
             "2",
             "--candidates",
@@ -256,7 +246,7 @@ fn run_hpo_help_lists_the_trade_flags() {
 #[test]
 fn run_hpo_optimises_the_swarm_on_price_buckets_and_stores_the_shared_config() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(90));
+    let data = write_trades(dir.path(), &reference_trades(90));
     let shared_path = write_json(dir.path(), "shared.json", &shared());
     let space_path = write_json(dir.path(), "space.json", &space());
     let output = dir.path().join("swarm_hpo.json");
@@ -275,7 +265,7 @@ fn run_hpo_optimises_the_swarm_on_price_buckets_and_stores_the_shared_config() {
 
     let artifact: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&output).unwrap()).unwrap();
-    assert_eq!(artifact["strategy_id"], "swarm_consensus");
+    assert_eq!(artifact["strategy_id"], "reference_breakout");
     assert_eq!(
         artifact["sampling"],
         serde_json::json!({"type": "trades", "price_bucket_ms": 1000})
@@ -290,7 +280,7 @@ fn run_hpo_optimises_the_swarm_on_price_buckets_and_stores_the_shared_config() {
 #[test]
 fn run_hpo_refuses_the_swarm_without_a_shared_config() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(3));
+    let data = write_trades(dir.path(), &reference_trades(3));
     let output = dir.path().join("never.json");
 
     let out = run_hpo(&data, &output, &[]);
@@ -302,7 +292,7 @@ fn run_hpo_refuses_the_swarm_without_a_shared_config() {
 #[test]
 fn run_hpo_needs_a_strategy_named() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(3));
+    let data = write_trades(dir.path(), &reference_trades(3));
 
     let out = Command::new(env!("CARGO_BIN_EXE_run_hpo"))
         .arg("--data")
@@ -316,8 +306,8 @@ fn run_hpo_needs_a_strategy_named() {
 #[test]
 fn run_hpo_refuses_a_calibration_that_overlaps_the_data() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(3));
-    let overlapping = SwarmConfig {
+    let data = write_trades(dir.path(), &reference_trades(3));
+    let overlapping = BreakoutShared {
         calibration_end_ms: START_MS + DAY_MS,
         ..shared()
     };
@@ -341,8 +331,14 @@ fn run_hpo_refuses_a_calibration_that_overlaps_the_data() {
 #[test]
 fn run_hpo_refuses_data_without_the_warm_up() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(60));
-    let shared_path = write_json(dir.path(), "shared.json", &shared());
+    let data = write_trades(dir.path(), &reference_trades(1));
+    // A twenty-bar channel and a fourteen-bar ATR need 35 hours; the tape has 24.
+    let slow = BreakoutShared {
+        lookback: 20,
+        atr_period: 14,
+        ..shared()
+    };
+    let shared_path = write_json(dir.path(), "shared.json", &slow);
     let output = dir.path().join("never.json");
 
     let out = run_hpo(
@@ -352,7 +348,7 @@ fn run_hpo_refuses_data_without_the_warm_up() {
     );
     assert!(!out.status.success());
     assert!(
-        text(&out).contains("the data window gives the strategy less than 70 days of warm-up"),
+        text(&out).contains("the data window gives the strategy less than"),
         "{}",
         text(&out)
     );
@@ -362,16 +358,16 @@ fn run_backtest(data: &Path, extra: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_backtest"))
         .arg("--data")
         .arg(data)
-        .args(["--strategy", "swarm_consensus"])
+        .args(["--strategy", "reference_breakout"])
         .args(extra)
         .output()
         .expect("run backtest")
 }
 
 #[test]
-fn the_backtest_runs_the_swarm_at_trade_resolution_and_reports_its_audit() {
+fn the_backtest_runs_the_reference_strategy_at_trade_resolution_and_reports_its_audit() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(90));
+    let data = write_trades(dir.path(), &reference_trades(90));
     let shared_path = write_json(dir.path(), "shared.json", &shared());
     let policy_path = write_json(dir.path(), "policy.json", &busy_policy());
 
@@ -403,13 +399,13 @@ fn the_backtest_runs_the_swarm_at_trade_resolution_and_reports_its_audit() {
         .expect("a count");
     assert!(campaigns > 0, "{stdout}");
     assert!(stdout.contains("STRATEGY AUDIT"), "{stdout}");
-    assert!(stdout.contains("\"rule_firings\""), "{stdout}");
+    assert!(stdout.contains("\"breakouts\""), "{stdout}");
 }
 
 #[test]
-fn the_spot_flag_runs_the_swarm_long_only() {
+fn the_spot_flag_runs_the_reference_strategy_long_only() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(30));
+    let data = write_trades(dir.path(), &reference_trades(30));
     // The shared configuration allows shorts; the spot market must take that away.
     assert!(shared().allow_short);
     let shared_path = write_json(dir.path(), "shared.json", &shared());
@@ -437,8 +433,8 @@ fn the_spot_flag_runs_the_swarm_long_only() {
 #[test]
 fn the_backtest_refuses_a_calibration_that_overlaps_the_data() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(3));
-    let overlapping = SwarmConfig {
+    let data = write_trades(dir.path(), &reference_trades(3));
+    let overlapping = BreakoutShared {
         calibration_end_ms: START_MS + DAY_MS,
         ..shared()
     };
@@ -456,7 +452,7 @@ fn the_backtest_refuses_a_calibration_that_overlaps_the_data() {
 #[test]
 fn the_backtest_runs_the_tick_fill_model_for_a_trade_strategy() {
     let dir = tempfile::tempdir().unwrap();
-    let data = write_trades(dir.path(), &swarm_trades(3));
+    let data = write_trades(dir.path(), &reference_trades(3));
     let shared_path = write_json(dir.path(), "shared.json", &shared());
 
     let out = run_backtest(
@@ -477,8 +473,8 @@ fn the_backtest_runs_the_tick_fill_model_for_a_trade_strategy() {
 #[test]
 fn run_hpo_optimises_one_account_on_several_instruments() {
     let dir = tempfile::tempdir().unwrap();
-    let btc = write_trades(dir.path(), &swarm_trades(90));
-    let eth_trades: Vec<Trade> = swarm_trades(90)
+    let btc = write_trades(dir.path(), &reference_trades(90));
+    let eth_trades: Vec<Trade> = reference_trades(90)
         .iter()
         .map(|trade| {
             Trade::new(

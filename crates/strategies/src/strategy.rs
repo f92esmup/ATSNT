@@ -87,7 +87,7 @@ pub trait HyperparameterSpace: Send + Sync + Clone {
 
 /// Extension trait for quantitative trading strategies that support automated hyperparameter optimization.
 ///
-/// Optimisation runs in two stages (strategy spec `docs/strategy/03-swarm-consensus.md` §3.4): a
+/// Optimisation runs in two stages (strategy spec `docs/archive/strategy/03-swarm-consensus-clasificador.md` §3.4): a
 /// frozen [`FeatureExtractor`] built from [`OptimizableStrategy::SharedConfig`] once per run, and
 /// the strategy itself as the decision stage, built per candidate from
 /// [`OptimizableStrategy::Config`] and fed through [`OptimizableStrategy::on_features`].

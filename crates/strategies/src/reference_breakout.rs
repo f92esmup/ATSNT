@@ -27,7 +27,7 @@ const HOUR_MS: i64 = 3_600_000;
 
 /// Structure shared by every candidate of a run: what the frozen first stage reads.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct BreakoutShared {
     /// Closed bars of the channel the close must break.
     pub lookback: usize,
@@ -35,6 +35,10 @@ pub struct BreakoutShared {
     pub atr_period: usize,
     /// Whether a break below the channel sells short (perpetuals only).
     pub allow_short: bool,
+    /// Last timestamp (Unix ms) of the data the channel and ATR periods were chosen on. The
+    /// reference declares it, as a fitted strategy would, so the runners' guard against
+    /// evaluating on calibration data stays exercised.
+    pub calibration_end_ms: i64,
 }
 
 impl Default for BreakoutShared {
@@ -43,13 +47,14 @@ impl Default for BreakoutShared {
             lookback: 20,
             atr_period: 14,
             allow_short: false,
+            calibration_end_ms: 0,
         }
     }
 }
 
 /// What the decision stage searches.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct BreakoutConfig {
     /// Stop distance in ATR.
     pub stop_atr: Decimal,
@@ -79,22 +84,40 @@ impl std::fmt::Display for BreakoutConfig {
     }
 }
 
-/// Search space of [`BreakoutConfig`].
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct BreakoutSpace;
+/// Search space of [`BreakoutConfig`]: the grid of its three parameters.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BreakoutSpace {
+    /// Stop distances in ATR.
+    pub stop_atrs: Vec<Decimal>,
+    /// Take-profit distances in ATR.
+    pub take_profit_atrs: Vec<Decimal>,
+    /// Time barriers in hours.
+    pub hold_hours: Vec<i64>,
+}
+
+impl Default for BreakoutSpace {
+    fn default() -> Self {
+        Self {
+            stop_atrs: vec![dec!(1), dec!(1.5), dec!(2)],
+            take_profit_atrs: vec![dec!(1.5), dec!(3), dec!(4.5)],
+            hold_hours: vec![24, 48, 96],
+        }
+    }
+}
 
 impl HyperparameterSpace for BreakoutSpace {
     type Config = BreakoutConfig;
 
     fn generate_candidates(&self, max_candidates: usize) -> Vec<BreakoutConfig> {
         let mut out = Vec::new();
-        for stop in [dec!(1), dec!(1.5), dec!(2)] {
-            for take in [dec!(1.5), dec!(3), dec!(4.5)] {
-                for hold in [24, 48, 96] {
+        for stop in &self.stop_atrs {
+            for take in &self.take_profit_atrs {
+                for hold in &self.hold_hours {
                     out.push(BreakoutConfig {
-                        stop_atr: stop,
-                        take_profit_atr: take,
-                        hold_hours: hold,
+                        stop_atr: *stop,
+                        take_profit_atr: *take,
+                        hold_hours: *hold,
                     });
                 }
             }
@@ -208,6 +231,7 @@ pub struct ReferenceBreakout {
     extractor: BreakoutExtractor,
     config: BreakoutConfig,
     allow_short: bool,
+    breakouts: u64,
 }
 
 impl Strategy for ReferenceBreakout {
@@ -227,6 +251,11 @@ impl Strategy for ReferenceBreakout {
 
     fn reset(&mut self) {
         self.extractor.reset();
+        self.breakouts = 0;
+    }
+
+    fn audit(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({ "breakouts": self.breakouts }))
     }
 }
 
@@ -251,6 +280,7 @@ impl OptimizableStrategy for ReferenceBreakout {
             extractor: BreakoutExtractor::new(shared)?,
             config,
             allow_short: shared.allow_short,
+            breakouts: 0,
         })
     }
 
@@ -271,6 +301,7 @@ impl OptimizableStrategy for ReferenceBreakout {
         } else {
             return;
         };
+        self.breakouts += 1;
         let stop = sample.atr * self.config.stop_atr;
         let take = sample.atr * self.config.take_profit_atr;
         let (stop_loss, take_profit) = match side {
@@ -290,12 +321,21 @@ impl OptimizableStrategy for ReferenceBreakout {
     }
 
     fn default_space() -> BreakoutSpace {
-        BreakoutSpace
+        BreakoutSpace::default()
     }
 
     /// The ATR and the channel are warm after `lookback + atr_period + 1` closed hours.
     fn warm_up_ms(shared: &BreakoutShared) -> i64 {
         (shared.lookback + shared.atr_period + 1) as i64 * HOUR_MS
+    }
+
+    fn calibration_end_ms(shared: &BreakoutShared) -> Option<i64> {
+        Some(shared.calibration_end_ms)
+    }
+
+    /// The channel and ATR periods are market-specific, so a run must state them.
+    fn requires_shared_config() -> bool {
+        true
     }
 
     /// The contract's synthetic input spans a few hours after the warm-up, so a two-bar channel
@@ -306,6 +346,7 @@ impl OptimizableStrategy for ReferenceBreakout {
                 lookback: 2,
                 atr_period: 2,
                 allow_short: true,
+                calibration_end_ms: 0,
             },
             BreakoutConfig::default(),
         ))
@@ -338,6 +379,7 @@ mod tests {
             lookback: 3,
             atr_period: 14,
             allow_short: false,
+            calibration_end_ms: 0,
         };
         let mut strategy =
             ReferenceBreakout::from_config(&shared, BreakoutConfig::default()).unwrap();
@@ -386,7 +428,7 @@ mod tests {
 
     #[test]
     fn the_space_is_bounded_and_perturbs_around_the_base() {
-        let space = BreakoutSpace;
+        let space = BreakoutSpace::default();
         assert_eq!(space.generate_candidates(5).len(), 5);
         assert_eq!(space.perturb_neighbors(&BreakoutConfig::default()).len(), 4);
     }

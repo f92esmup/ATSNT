@@ -1,6 +1,6 @@
 //! Characterisation (golden) tests of the run records.
 //!
-//! They pin, byte for byte, the rows the swarm's long-only tick-level run records for run
+//! They pin, byte for byte, the rows the reference strategy's long-only tick-level run records for run
 //! analytics, on the same ninety-day tape and account as `golden_swarm.rs`. The trade-level
 //! outcomes themselves are pinned there. A refactor of the recording layer must leave the
 //! snapshot unchanged.
@@ -25,10 +25,10 @@ use rust_decimal_macros::dec;
 use serde::Serialize;
 use serde_json::Value;
 use strategies::{
-    MarketType, OptimizableStrategy, PolicyConfig, Strategy, SwarmConfig, SwarmConsensusStrategy,
+    BreakoutConfig, BreakoutShared, MarketType, OptimizableStrategy, ReferenceBreakout, Strategy,
 };
 
-/// Ninety days: the swarm makes no trade on a one-day tape; on this one its first trade lands around
+/// Ninety days: the reference strategy makes no trade on a one-day tape; on this one its first trade lands around
 /// day 17, so the trades are decided (as in `golden_swarm`).
 const DAYS: i64 = 90;
 const CAPITAL: Decimal = dec!(5000);
@@ -130,13 +130,13 @@ fn replace_uuids(text: &str, ids: &mut BTreeMap<String, String>) -> String {
 
 fn run_context(run_type: RunType) -> RunContext {
     let spec = RunSpec {
-        strategy_id: "swarm_consensus".to_string(),
+        strategy_id: "reference_breakout".to_string(),
         symbol: "BTCUSDT".to_string(),
         market_type: MarketType::UsdMPerpetual,
         sampling: SamplingConfig::Trades {
             price_bucket_ms: None,
         },
-        strategy_config: PolicyConfig::default(),
+        strategy_config: BreakoutConfig::default(),
         execution_context: BacktestConfig::default(),
     };
     let mut ctx = RunContext::new(
@@ -160,22 +160,22 @@ fn the_tape_is_deterministic() {
 
 #[tokio::test]
 async fn backtest_recording_rows_are_unchanged() {
-    let trades = support::swarm::swarm_trades(DAYS);
+    let trades = support::reference::reference_trades(DAYS);
     let account = BacktestConfig {
         initial_capital: CAPITAL,
-        ..support::swarm::account()
+        ..support::reference::account()
     };
-    let config = SwarmConfig {
+    let config = BreakoutShared {
         allow_short: false,
-        ..support::swarm::shared()
+        ..support::reference::shared()
     };
-    let strategy = SwarmConsensusStrategy::from_config(&config, support::swarm::busy_policy())
+    let strategy = ReferenceBreakout::from_config(&config, support::reference::busy_policy())
         .expect("swarm builds");
     let (metrics, closed) = tick_run(account, strategy, &trades).await;
 
     let ctx = run_context(RunType::Backtest).with_fill_model(FillModel::Tick);
     let mut rows = Value::Array(vec![serde_json::json!({
-        "strategy": "swarm_consensus",
+        "strategy": "reference_breakout",
         "metrics": ctx.metrics_row("full", &metrics, None, 0),
         "trades": ctx.trade_rows(&closed, 1),
         "equity": ctx.equity_points(&closed, 1),
@@ -202,16 +202,16 @@ async fn record_all<R: RunRecorder>(
 /// store holds the same counts, and each trade's net PnL as the exact text of its decimal.
 #[tokio::test]
 async fn backtest_recording_rows_round_trip_through_the_sqlite_store() {
-    let trades = support::swarm::swarm_trades(DAYS);
+    let trades = support::reference::reference_trades(DAYS);
     let account = BacktestConfig {
         initial_capital: CAPITAL,
-        ..support::swarm::account()
+        ..support::reference::account()
     };
-    let config = SwarmConfig {
+    let config = BreakoutShared {
         allow_short: false,
-        ..support::swarm::shared()
+        ..support::reference::shared()
     };
-    let strategy = SwarmConsensusStrategy::from_config(&config, support::swarm::busy_policy())
+    let strategy = ReferenceBreakout::from_config(&config, support::reference::busy_policy())
         .expect("swarm builds");
     let (metrics, closed) = tick_run(account, strategy, &trades).await;
     let ctx = run_context(RunType::Backtest).with_fill_model(FillModel::Tick);

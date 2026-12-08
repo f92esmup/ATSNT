@@ -14,15 +14,15 @@ use domain::{
 };
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
-use strategies::{OptimizableStrategy, Strategy, SwarmConfig, SwarmConsensusStrategy};
-use support::swarm::{account, busy_policy, shared, swarm_trades};
+use strategies::{BreakoutShared, OptimizableStrategy, ReferenceBreakout, Strategy};
+use support::reference::{account, busy_policy, reference_trades, shared};
 
 const BTC: InstrumentId = InstrumentId::from_static("BTCUSDT");
 const ETH: InstrumentId = InstrumentId::from_static("ETHUSDT");
 
-fn swarm(allow_short: bool) -> SwarmConsensusStrategy {
-    SwarmConsensusStrategy::from_config(
-        &SwarmConfig {
+fn swarm(allow_short: bool) -> ReferenceBreakout {
+    ReferenceBreakout::from_config(
+        &BreakoutShared {
             allow_short,
             ..shared()
         },
@@ -61,7 +61,7 @@ fn portfolio_run(allow_short: bool, trades: &[Trade]) -> (BacktestMetrics, Vec<C
 
 #[test]
 fn on_one_instrument_the_portfolio_engine_is_the_single_engine() {
-    let trades = swarm_trades(90);
+    let trades = reference_trades(90);
     for allow_short in [true, false] {
         let (single_metrics, single_trades) = single_run(allow_short, &trades);
         let (metrics, mut trades) = portfolio_run(allow_short, &trades);
@@ -240,5 +240,5 @@ fn the_swarm_declares_itself_per_instrument() {
         swarm(true).scope(),
         strategies::StrategyScope::PerInstrument
     );
-    assert!(SwarmConsensusStrategy::warm_up_ms(&shared()) > 0);
+    assert!(ReferenceBreakout::warm_up_ms(&shared()) > 0);
 }

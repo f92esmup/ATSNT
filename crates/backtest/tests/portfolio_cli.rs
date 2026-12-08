@@ -8,7 +8,7 @@ use std::process::{Command, Output};
 use adapters::TapeWriter;
 use domain::Trade;
 use rust_decimal_macros::dec;
-use support::swarm::{busy_policy, shared, swarm_trades};
+use support::reference::{busy_policy, reference_trades, shared};
 
 fn write_tape(dir: &Path, name: &str, trades: &[Trade]) -> PathBuf {
     let path = dir.join(name);
@@ -34,9 +34,9 @@ fn text(out: &Output) -> String {
     )
 }
 
-/// The swarm's tape, and a second instrument at a tenth of its price, a second later.
+/// The reference strategy's tape, and a second instrument at a tenth of its price, a second later.
 fn tapes(dir: &Path) -> (PathBuf, PathBuf) {
-    let btc = swarm_trades(90);
+    let btc = reference_trades(90);
     let eth: Vec<Trade> = btc
         .iter()
         .map(|trade| {
@@ -64,7 +64,7 @@ fn run(dir: &Path, extra: &[&str]) -> Output {
         .arg(format!("BTCUSDT={}", btc.display()))
         .arg("--data")
         .arg(format!("ETHUSDT={}", eth.display()))
-        .args(["--strategy", "swarm"])
+        .args(["--strategy", "breakout"])
         .arg("--shared-config")
         .arg(&shared_path)
         .arg("--config")
@@ -75,7 +75,7 @@ fn run(dir: &Path, extra: &[&str]) -> Output {
 }
 
 #[test]
-fn the_swarm_trades_two_instruments_on_one_account() {
+fn the_reference_trades_two_instruments_on_one_account() {
     let dir = tempfile::tempdir().unwrap();
     let record = dir.path().join("runs.sqlite");
     let out = run(
@@ -127,7 +127,7 @@ fn an_instrument_given_twice_is_refused() {
         .arg(format!("BTCUSDT={}", btc.display()))
         .arg("--data")
         .arg(format!("btcusdt={}", btc.display()))
-        .args(["--strategy", "swarm"])
+        .args(["--strategy", "breakout"])
         .output()
         .unwrap();
     assert!(!out.status.success());

@@ -584,3 +584,10 @@ Kraken Prop queda fuera del sistema: sus órdenes son manuales.
 - `scripts/gate_a.sh`: la prueba A.
 - `AGENTS.md`: reglas de ingeniería del repositorio.
 - `docs/archive/README.md`: qué hay en el archivo y por qué.
+
+## Actualización del 2026-12-08: el swarm se retira
+
+Se retiró `swarm_consensus` (código, `calibrate_feeds`, `prune_swarm`, configs, `scripts/gate_a.sh`).
+La estrategia de test del motor es ahora `reference_breakout`; sus goldens se regeneraron porque la
+estrategia es otra, no porque el motor cambiara. El plan vigente es `docs/plan/xgb-gate.md`. Las
+secciones anteriores de este documento que hablan del swarm son historia.

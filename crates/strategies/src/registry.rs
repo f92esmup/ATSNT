@@ -15,7 +15,6 @@ use serde::Serialize;
 
 use crate::reference_breakout::ReferenceBreakout;
 use crate::strategy::OptimizableStrategy;
-use crate::swarm_consensus::SwarmConsensusStrategy;
 
 /// Code that runs against one registered strategy type chosen at run time.
 pub trait StrategyVisitor {
@@ -70,7 +69,6 @@ macro_rules! register_strategies {
 }
 
 register_strategies! {
-    SwarmConsensusStrategy => ["swarm"],
     ReferenceBreakout => ["breakout"],
 }
 
@@ -130,8 +128,11 @@ mod tests {
 
     #[test]
     fn aliases_resolve_to_their_canonical_id() {
-        assert_eq!(canonical_id("swarm"), Some("swarm_consensus"));
-        assert_eq!(canonical_id("swarm_consensus"), Some("swarm_consensus"));
+        assert_eq!(canonical_id("breakout"), Some("reference_breakout"));
+        assert_eq!(
+            canonical_id("reference_breakout"),
+            Some("reference_breakout")
+        );
         assert_eq!(canonical_id("nope"), None);
     }
 
@@ -152,7 +153,7 @@ mod tests {
 
     #[test]
     fn dispatch_resolves_aliases_and_rejects_unknown_names() {
-        assert_eq!(dispatch("swarm", IdOf), Some("swarm_consensus"));
+        assert_eq!(dispatch("breakout", IdOf), Some("reference_breakout"));
         assert_eq!(dispatch("nope", IdOf), None);
     }
 

@@ -1,7 +1,7 @@
-//! The swarm's deterministic tape and settings, shared by the swarm test binaries.
+//! The reference strategy's deterministic tape and settings, shared by the reference strategy test binaries.
 //!
 //! The tape is a seeded random walk of eight bursts a day, with a trend that flips every ten
-//! days. It spans more than the swarm's 70-day warm-up when asked for 90 days.
+//! days. It spans more than the reference strategy's 70-day warm-up when asked for 90 days.
 
 use backtest::BacktestConfig;
 use domain::{Side, Trade};
@@ -9,7 +9,7 @@ use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
-use strategies::{PolicyConfig, SwarmConfig};
+use strategies::{BreakoutConfig, BreakoutShared};
 
 use super::TAPE_START_MS;
 
@@ -19,7 +19,7 @@ pub const START_MS: i64 = TAPE_START_MS;
 
 /// A seeded random walk: eight bursts of three trades a day for `days` days, the bursts ten
 /// minutes apart so the fast time feeds differ, with a trend that flips every ten days.
-pub fn swarm_trades(days: i64) -> Vec<Trade> {
+pub fn reference_trades(days: i64) -> Vec<Trade> {
     let mut rng = StdRng::seed_from_u64(11);
     let mut price = dec!(40000);
     let mut trades = Vec::new();
@@ -47,29 +47,26 @@ pub fn swarm_trades(days: i64) -> Vec<Trade> {
     trades
 }
 
-/// Small thresholds so every feed warms within the tape, calibrated before it starts.
-pub fn shared() -> SwarmConfig {
-    SwarmConfig {
-        tick_thresholds: [1, 2, 3, 4],
-        volume_thresholds: [dec!(1), dec!(2), dec!(3), dec!(4)],
-        range_thresholds: [dec!(0.001), dec!(0.002), dec!(0.004), dec!(0.008)],
+/// A three-bar channel and a short ATR, so the strategy warms within the tape and decides often.
+pub fn shared() -> BreakoutShared {
+    BreakoutShared {
+        lookback: 3,
+        atr_period: 3,
+        allow_short: true,
         calibration_end_ms: START_MS - 1,
-        ..SwarmConfig::default()
     }
 }
 
-/// A policy that trades often on a 96-agent swarm. The synthetic tape has a small ATR, so the
-/// risk is low enough for the sized orders to fit the default notional cap.
-pub fn busy_policy() -> PolicyConfig {
-    PolicyConfig {
-        threshold_base: dec!(0.05),
-        base_risk: dec!(0.002),
-        risk_increment: dec!(0.002),
-        ..PolicyConfig::default()
+/// Barriers that close trades within the tape.
+pub fn busy_policy() -> BreakoutConfig {
+    BreakoutConfig {
+        stop_atr: dec!(1),
+        take_profit_atr: dec!(1.5),
+        hold_hours: 24,
     }
 }
 
-/// The account of the swarm tests: default rules with 100 ms of order latency.
+/// The account of the reference strategy tests: default rules with 100 ms of order latency.
 pub fn account() -> BacktestConfig {
     BacktestConfig {
         latency_ms: 100,

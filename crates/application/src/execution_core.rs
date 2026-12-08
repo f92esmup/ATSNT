@@ -1,7 +1,7 @@
 //! Position accounting shared by every runner that simulates fills.
 //!
 //! [`ExecutionCore`] was extracted from the bar engine (odd swarm-consensus T5.1,
-//! strategy spec `docs/strategy/03-swarm-consensus.md` §3.5). It owns the open position, the
+//! strategy spec `docs/archive/strategy/03-swarm-consensus-clasificador.md` §3.5). It owns the open position, the
 //! pending market order, the [`ProtectiveExits`], isolated margin and liquidation, funding, the
 //! fill price, slippage and fee math, and the [`TradeLedger`] that turns a closed position into a
 //! [`ClosedTrade`]. The engine keeps its loop (rollovers, breakers, kill switch, mark to market,
