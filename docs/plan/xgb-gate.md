@@ -56,3 +56,25 @@ feature-causality test (truncating the future changes no feature) and bit-exact 
 - Known limits: the label assumes one print fills the order (true for BTCUSDT at this size, to be
   rechecked if the size grows); the funding paid during the hold is not in the label (it is small
   against the 0.4 % / 0.8 % fees at 24 to 96 h, and will be added as a feature or a cost in P4).
+
+## P3 done (2026-12-08): causal features
+
+Decisions (owner): a compact set of 18 features; no calendar features in the pilot; funding is a
+cost in the label, not a feature; no discrete candle patterns (pin bar, engulfing, inside bar):
+the continuous candle and range features carry that information and the pilot has too few
+candles for rare binary flags.
+
+Code: `domain::analytics::candle_features` (`HourlyBarBuilder`, `FeatureEngine`, `FeatureRow`).
+It lives in `domain`, not in a new crate as first planned: it is pure fixed-point math, so R5, R7
+and R11 already cover it and the architecture contract needs no change. `ml` (P5) will be a crate.
+
+The 18 features: returns in ATR at 1, 6, 24 and 72 h; position in the 24 h and 168 h range;
+distance to the 24 h and 168 h EMA in ATR; candle close-location, body and range in ATR; volume
+over the median of the previous 24 h and signed distance to the 24 h VWAP; ATR over price and
+ATR over its 72 h mean; aggressor imbalance of the hour and of the last 24 h; trades over the
+median of the previous 24 h. Each dataset row also carries the three preset parameters.
+
+A row needs 168 closed candles: the pilot downloads about a week before 2026-09-01 as warm-up
+(features only, no labels). Tested: no row before the warm-up, a row never changes when the
+future is truncated or rewritten, hand-computed candle features, bounds, flat markets give no
+row, the builder cuts at the hour and splits volume by aggressor.

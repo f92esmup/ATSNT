@@ -7,10 +7,15 @@
 //! - Technical indicators (RSI, ATR, ATR ratio, ALMA slope, VWAP deviation) in
 //!   [`indicators`].
 
+pub mod candle_features;
 pub mod feeds;
 pub mod indicators;
 pub mod stats;
 
+pub use candle_features::{
+    FeatureEngine, FeatureRow, HourlyBar, HourlyBarBuilder, FEATURE_COUNT, FEATURE_NAMES, HOUR_MS,
+    WARM_UP_BARS,
+};
 pub use feeds::{
     BarAggregator, FeedBar, RangeBarAggregator, TickBarAggregator, TimeBarAggregator,
     VolumeBarAggregator,
