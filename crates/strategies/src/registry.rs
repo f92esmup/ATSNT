@@ -13,6 +13,7 @@
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 
+use crate::reference_breakout::ReferenceBreakout;
 use crate::strategy::OptimizableStrategy;
 use crate::swarm_consensus::SwarmConsensusStrategy;
 
@@ -70,6 +71,7 @@ macro_rules! register_strategies {
 
 register_strategies! {
     SwarmConsensusStrategy => ["swarm"],
+    ReferenceBreakout => ["breakout"],
 }
 
 /// Error text for an unknown strategy name, listing what is registered.
