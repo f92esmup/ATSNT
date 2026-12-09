@@ -170,3 +170,54 @@ Reading: the early-stopping set stops the boosting at 2 trees and its AUC is bel
 is no out-of-sample ranking skill yet. The 0.785 training AUC comes mostly from the preset columns
 (preset A is viable far less often than B and C), not from candle features. This is the expected
 outcome for a 4.4 k-row pilot; P6 judges it properly with purged walk-forward folds and baselines.
+
+## P6 done (2026-12-09): validation harness and first verdict
+
+Built in `ml` (`validation`, `selection`, `pbo`, `rng`, `harness`) and the `validate` binary:
+purged walk-forward (21 days of history, 5 test blocks) and CPCV (6 groups, choose 2), both with a
+96 h purge/embargo that drops every training row whose look-ahead window, widened by the embargo,
+meets a test interval; a threshold chosen from a fixed grid (0.20 to 0.70) on inner out-of-fold
+predictions of the fold's own training rows; one-position-at-a-time simulation over the dataset
+rows (likeliest preset of a candle first); baselines (buy every candle per preset, presets-only
+booster, shuffled labels, random picks as frequent as the model, constant base rate); pooled
+calibration; PBO by CSCV over 9 configurations (depth 2/3/4 x rate 0.03/0.05/0.1, 100 trees) using
+the CPCV groups; DSR from `backtest::optimization` with 99 trials (9 configurations x 11
+thresholds). The primary configuration (depth 3, rate 0.05) was fixed before any result.
+`validate` refuses the validation month by file name and by manifest period (tested).
+
+Tests: fold property tests (no train window meets a test row, presets never split, 15 CPCV splits
+with each group tested 5 times), simulation hand cases, threshold unaffected by scrambled test
+labels, PBO hand-checked and noise cases, synthetic signal passes the model checks and noise
+fails, byte-identical reports across runs.
+
+### Verdict on September to October 2026: FAIL (negative result, nothing retuned)
+
+Acceptance list as fixed before the run, report SHA-256 `43b4c7b4...cfcc` (Kraken costs; two runs
+identical):
+
+| Check | Kraken costs | Binance costs (sensitivity) |
+|---|---|---|
+| Mean OOS AUC > 0.55 | pass (0.565) | fail (0.517) |
+| Mean AUC > presets-only baseline | fail (0.565 vs 0.577) | fail (0.517 vs 0.582) |
+| Mean net return > 0 in at least 4 of 5 blocks | fail (no trades) | fail (1 block) |
+| At least 30 OOS trades | fail (0) | pass (43) |
+| DSR p < 0.05 | fail (no trades) | fail (0.979) |
+| PBO < 0.5 | n/a (no trades) | fail (0.65) |
+| Shuffled labels AUC 0.5 +/- 0.05 | fail (0.607) | fail (0.552) |
+
+What it means:
+- Under Kraken costs no threshold ever earned a positive mean on the inner out-of-fold predictions,
+  so the policy never traded. Buying every candle loses about 1.6 % per trade for each preset.
+- Under Binance costs the policy trades 43 times and loses on average; AUC is not above the
+  presets-only baseline, which captures nothing but each preset's base rate.
+- The shuffled-label null is wide: over 20 shuffles the AUC of a model with no signal has a
+  standard deviation of 0.06 to 0.11 per block (clustered, autocorrelated candles), so a block AUC
+  of 0.35 to 0.69 is within chance. The pre-registered band of +/- 0.05 is tighter than this data
+  can support; it failed and is reported as failed. If a different test is wanted it must be
+  fixed in writing before the validation month is read, and not tuned on these results.
+- The only comfortably satisfied check is the mean AUC under Kraken costs, and it does not beat
+  the presets-only model, so it is not evidence of candle-level signal.
+
+Conclusion: with 4.4 k rows and these 18 features the gate shows no tradable edge. P7 (the strategy
+wired through the registry with bar/tick parity) can still be built as machinery, but P8 should not
+be expected to reverse this verdict, and the November month stays unread until then.

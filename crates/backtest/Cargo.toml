@@ -42,6 +42,10 @@ name = "build_dataset"
 path = "src/bin/build_dataset.rs"
 
 [[bin]]
+name = "validate"
+path = "src/bin/validate.rs"
+
+[[bin]]
 name = "train"
 path = "src/bin/train.rs"
 

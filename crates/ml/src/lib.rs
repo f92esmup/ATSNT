@@ -10,8 +10,13 @@
 pub mod dataset;
 pub mod error;
 pub mod export;
+pub mod harness;
 pub mod metrics;
 pub mod model;
+pub mod pbo;
+pub mod rng;
+pub mod selection;
+pub mod validation;
 
 pub use dataset::{TrainingSet, MODEL_FEATURE_COUNT, MODEL_FEATURE_NAMES};
 pub use error::MlError;

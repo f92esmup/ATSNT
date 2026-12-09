@@ -42,6 +42,12 @@ pub struct TrainingSet {
     pub decision_ms: Vec<i64>,
     /// Net return of each row's trade after costs and funding.
     pub net_return: Vec<Decimal>,
+    /// When each row's entry filled (Unix ms).
+    pub entry_ms: Vec<i64>,
+    /// When each row's trade closed (Unix ms): the end of the label's look-ahead window.
+    pub exit_ms: Vec<i64>,
+    /// The preset name (`A`, `B`, `C`) of each row.
+    pub preset: Vec<String>,
     /// The model rows in fixed-point, row-major, the same numbers `x` holds.
     pub decimal_rows: Vec<Vec<Decimal>>,
 }
@@ -74,6 +80,11 @@ impl TrainingSet {
             index_of("viable")?,
             index_of("decision_ms")?,
             index_of("net_return")?,
+        );
+        let (c_entry, c_exit, c_preset) = (
+            index_of("entry_ms")?,
+            index_of("exit_ms")?,
+            index_of("preset")?,
         );
 
         let mut set = TrainingSet::default();
@@ -112,6 +123,14 @@ impl TrainingSet {
             let ms = fields[c_ms]
                 .parse::<i64>()
                 .map_err(|e| MlError::Dataset(format!("line {line_no}: {e}")))?;
+            let millis = |col: usize| -> Result<i64, MlError> {
+                fields[col]
+                    .parse::<i64>()
+                    .map_err(|e| MlError::Dataset(format!("line {line_no}: {e}")))
+            };
+            set.entry_ms.push(millis(c_entry)?);
+            set.exit_ms.push(millis(c_exit)?);
+            set.preset.push(fields[c_preset].to_string());
             set.net_return.push(decimal(c_ret)?);
             set.decision_ms.push(ms);
             set.y.push(label);
@@ -141,6 +160,9 @@ impl TrainingSet {
             rows: y.len(),
             x: column_major(&decimal_rows)?,
             net_return: vec![Decimal::ZERO; y.len()],
+            entry_ms: decision_ms.clone(),
+            exit_ms: decision_ms.clone(),
+            preset: vec!["A".to_string(); y.len()],
             y,
             decision_ms,
             decimal_rows,
@@ -158,8 +180,48 @@ impl TrainingSet {
             y: self.y[start..stop].to_vec(),
             decision_ms: self.decision_ms[start..stop].to_vec(),
             net_return: self.net_return[start..stop].to_vec(),
+            entry_ms: self.entry_ms[start..stop].to_vec(),
+            exit_ms: self.exit_ms[start..stop].to_vec(),
+            preset: self.preset[start..stop].to_vec(),
             decimal_rows,
         })
+    }
+
+    /// The rows at `indices`, in that order, as a set of their own.
+    pub fn subset(&self, indices: &[usize]) -> Result<Self, MlError> {
+        if indices.iter().any(|i| *i >= self.rows) {
+            return Err(MlError::Dataset("a row index is out of range".into()));
+        }
+        let decimal_rows: Vec<Vec<Decimal>> = indices
+            .iter()
+            .map(|i| self.decimal_rows[*i].clone())
+            .collect();
+        Ok(Self {
+            rows: indices.len(),
+            x: column_major(&decimal_rows)?,
+            y: indices.iter().map(|i| self.y[*i]).collect(),
+            decision_ms: indices.iter().map(|i| self.decision_ms[*i]).collect(),
+            net_return: indices.iter().map(|i| self.net_return[*i]).collect(),
+            entry_ms: indices.iter().map(|i| self.entry_ms[*i]).collect(),
+            exit_ms: indices.iter().map(|i| self.exit_ms[*i]).collect(),
+            preset: indices.iter().map(|i| self.preset[*i].clone()).collect(),
+            decimal_rows,
+        })
+    }
+
+    /// The same rows with every model column outside `keep` set to zero, so a booster cannot
+    /// split on them. Used for the presets-only baseline.
+    pub fn keeping_columns(&self, keep: &[usize]) -> Result<Self, MlError> {
+        let mut copy = self.clone();
+        for row in &mut copy.decimal_rows {
+            for (col, value) in row.iter_mut().enumerate() {
+                if !keep.contains(&col) {
+                    *value = Decimal::ZERO;
+                }
+            }
+        }
+        copy.x = column_major(&copy.decimal_rows)?;
+        Ok(copy)
     }
 
     /// The rows of one feature column.

@@ -58,7 +58,7 @@ pub fn auc(y: &[f64], p: &[f64]) -> f64 {
 }
 
 /// One bin of a reliability table: what the model said against what happened.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct ReliabilityBin {
     /// Rows in the bin.
     pub count: usize,
