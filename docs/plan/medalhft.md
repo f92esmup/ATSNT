@@ -284,7 +284,9 @@ the tick simulation for 2026: the paper accounting above (-32.00 %) is the refer
    than that of the full model. No component earns its place on this window.
 4. **Failed.** 44 closed trades across the seeds, but in the one positive seed (7) a single trade
    (+1,550.14) carries 72 % of the net profit.
-5. See the repeat below.
+5. **Not checked on the real data.** The repeat of seed 7 was stopped at the owner's request before it
+   finished. The threaded, checkpointed run is checked for reproducibility on a synthetic dataset
+   (`the_experiment_with_threads_and_checkpoints_is_reproducible`); the M4 run was byte-identical.
 
 ### Reading
 

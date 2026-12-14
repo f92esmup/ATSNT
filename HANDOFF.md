@@ -609,3 +609,12 @@ result, and the window fell 16 %: read the caveats in `docs/plan/medalhft.md` ("
 before citing it. The test window is spent; further comparisons need new data or another
 registered seed. Run it with `medal` (calendars) and `backtest --strategy scheduled_position
 --fill-model tick --shared-config <calendar>` (see the plan for the flags).
+
+### MedalHFT: R1 result (2026-12-14), stopped here by the owner
+
+BTCUSDT only, five seeds, new test window 2026-01-01 to 2026-11-30 read once. The full model lost
+18.82 % on average on the tick simulation (one seed of five positive, +21.61 %); the registered
+acceptance fails on points 1 to 4, and point 5 was not checked on the real data. No ablation is
+below the full model. Details and raw outputs: `docs/plan/medalhft.md` ("R1 result") and
+`docs/plan/medalhft_results/r1/`. The 2025 and 2026 windows are spent. Open options: more epochs
+under a new registered protocol on new data, or the authors' dataset when it is published.
