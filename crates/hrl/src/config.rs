@@ -65,6 +65,10 @@ pub struct HrlConfig {
     pub coordination_weight: f32,
     /// Whether the market observer feeds the agents (off for the ablation).
     pub use_observer: bool,
+    /// Steps between checkpoint scores on validation rows; 0 keeps the last step.
+    pub checkpoint_every: usize,
+    /// Blocks of one day of consecutive validation minutes used to score a checkpoint.
+    pub validation_blocks: usize,
     /// Seed of the weights, the sampling and the memory.
     pub seed: u64,
 }
@@ -100,6 +104,8 @@ impl Default for HrlConfig {
             memory_weight: 0.1,
             coordination_weight: 0.1,
             use_observer: true,
+            checkpoint_every: 0,
+            validation_blocks: 8,
             seed: 7,
         }
     }

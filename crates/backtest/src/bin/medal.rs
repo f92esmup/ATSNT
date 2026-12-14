@@ -56,7 +56,11 @@ struct Args {
     #[arg(long, default_value = "2024-12-26")]
     validation_from: String,
 
-    /// First day (UTC) of the test window; the validation window ends the day before.
+    /// First day (UTC) after the validation window.
+    #[arg(long, default_value = "2025-06-19")]
+    validation_to: String,
+
+    /// First day (UTC) of the test window.
     #[arg(long, default_value = "2025-06-19")]
     test_from: String,
 
@@ -150,15 +154,16 @@ fn main() -> Result<()> {
         fs::read_to_string(&args.dataset).with_context(|| format!("{}", args.dataset.display()))?;
     let data = Dataset::from_csv(&text)?;
     drop(text);
-    let (train_from, validation_from, test_from, test_to) = (
+    let (train_from, validation_from, validation_to, test_from, test_to) = (
         day_ms(&args.train_from)?,
         day_ms(&args.validation_from)?,
+        day_ms(&args.validation_to)?,
         day_ms(&args.test_from)?,
         day_ms(&args.test_to)?,
     );
     let split = Split {
         train: data.rows_between(train_from, validation_from),
-        validation: data.rows_between(validation_from, test_from),
+        validation: data.rows_between(validation_from, validation_to),
         test: args
             .with_test
             .then(|| data.rows_between(test_from, test_to)),

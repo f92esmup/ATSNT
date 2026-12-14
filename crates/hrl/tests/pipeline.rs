@@ -8,7 +8,7 @@ use hrl::demo::demo_q;
 use hrl::nets::Expert;
 use hrl::policy::{expert_q, manager_q, paper_metrics, rollout, ExpertTable};
 use hrl::regimes::EXPERTS;
-use hrl::train::{train_expert, train_manager, Material};
+use hrl::train::{train_expert, train_manager, Hooks, Material};
 use std::sync::Mutex;
 
 /// Weight initialisation draws from a process-wide generator, so trainings must not interleave.
@@ -81,7 +81,15 @@ fn an_expert_learns_the_signal_and_retraining_is_bit_identical() {
     let device = Device::flex().autodiff();
     let mut quiet = |_: String| {};
 
-    let expert = train_expert(material, &train, &config, 5, &device, &mut quiet).unwrap();
+    let expert = train_expert(
+        material,
+        &train,
+        &config,
+        5,
+        &device,
+        Hooks::logging(&mut quiet),
+    )
+    .unwrap();
     let q = expert_q(&expert, &features, &test, &config, &device).unwrap();
     let held = rollout(&q, &test, &features);
     let learned = paper_metrics(&features, &test, &held, config.fee);
@@ -90,7 +98,15 @@ fn an_expert_learns_the_signal_and_retraining_is_bit_identical() {
         "the expert should exploit a planted 0.2 % edge: {learned:?}"
     );
 
-    let again = train_expert(material, &train, &config, 5, &device, &mut quiet).unwrap();
+    let again = train_expert(
+        material,
+        &train,
+        &config,
+        5,
+        &device,
+        Hooks::logging(&mut quiet),
+    )
+    .unwrap();
     let q_again = expert_q(&again, &features, &test, &config, &device).unwrap();
     let worst = q
         .iter()
@@ -100,7 +116,15 @@ fn an_expert_learns_the_signal_and_retraining_is_bit_identical() {
     assert!(worst == 0.0, "max diff between two runs: {worst}");
     assert_eq!(q, q_again, "same seed, same weights");
 
-    let other = train_expert(material, &train, &config, 6, &device, &mut quiet).unwrap();
+    let other = train_expert(
+        material,
+        &train,
+        &config,
+        6,
+        &device,
+        Hooks::logging(&mut quiet),
+    )
+    .unwrap();
     let q_other = expert_q(&other, &features, &test, &config, &device).unwrap();
     assert_ne!(q, q_other, "another seed trains another network");
 }
@@ -128,7 +152,7 @@ fn the_manager_trains_on_frozen_experts_and_fills_its_memory() {
                 &config,
                 10 + i as u64,
                 &device,
-                &mut |_| {},
+                Hooks::logging(&mut |_| {}),
             )
             .unwrap()
         })
@@ -140,7 +164,16 @@ fn the_manager_trains_on_frozen_experts_and_fills_its_memory() {
     rows.dedup();
     let table = ExpertTable::build(&experts, &features, rows, &config, &device).unwrap();
     let pool: Vec<usize> = train.iter().step_by(3).copied().collect();
-    let manager = train_manager(material, &pool, &table, &config, 3, &device, &mut log).unwrap();
+    let manager = train_manager(
+        material,
+        &pool,
+        &table,
+        &config,
+        3,
+        &device,
+        Hooks::logging(&mut log),
+    )
+    .unwrap();
     assert!(lines.iter().any(|l| l.contains("memory")), "{lines:?}");
 
     let eval_rows: Vec<usize> = test.iter().step_by(2).copied().collect();
@@ -149,4 +182,60 @@ fn the_manager_trains_on_frozen_experts_and_fills_its_memory() {
     let q = manager_q(&manager, &eval_table, &features, &config, &device).unwrap();
     assert_eq!(q.len(), eval_rows.len() * 4);
     assert!(q.iter().all(|v| v.is_finite()));
+}
+
+#[test]
+fn the_experiment_with_threads_and_checkpoints_is_reproducible() {
+    use hrl::pipeline::{Experiment, Split, Variant};
+    use hrl::regimes::RegimeConfig;
+
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let config = HrlConfig {
+        expert_steps: 60,
+        manager_steps: 30,
+        checkpoint_every: 20,
+        validation_blocks: 2,
+        ..small_config()
+    };
+    let data = planted_market(6000);
+    let run = || {
+        let experiment = Experiment {
+            data: &data,
+            split: Split {
+                train: 0..4000,
+                validation: 4000..5000,
+                test: Some(5000..5900),
+            },
+            config: config.clone(),
+            regimes: RegimeConfig {
+                sample_every: 5,
+                min_size: 4,
+                jump: 2,
+                trend_penalty: 0.05,
+                vol_penalty: 0.05,
+                liq_penalty: 0.05,
+                ..RegimeConfig::default()
+            },
+        };
+        let mut lines = Vec::new();
+        let outcomes = experiment
+            .run(&[Variant::SingleAgent, Variant::Full], &mut |l| {
+                lines.push(l)
+            })
+            .unwrap();
+        (outcomes, lines)
+    };
+    let (first, lines) = run();
+    let (second, _) = run();
+    assert!(
+        lines.iter().any(|l| l.contains("kept the checkpoint")),
+        "{lines:?}"
+    );
+    for (a, b) in first.iter().zip(&second) {
+        assert_eq!(a.validation.held, b.validation.held, "{:?}", a.variant);
+        assert_eq!(
+            a.test.as_ref().map(|t| &t.held),
+            b.test.as_ref().map(|t| &t.held)
+        );
+    }
 }

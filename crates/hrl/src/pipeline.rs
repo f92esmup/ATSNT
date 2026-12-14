@@ -17,11 +17,12 @@ use crate::data::{Dataset, Features, Standardizer};
 use crate::demo::demo_q;
 use crate::error::HrlError;
 use crate::nets::Expert;
+use crate::nets::Manager;
 use crate::policy::{
     expert_q, manager_q, paper_metrics, rollout, ExpertTable, PaperMetrics, Q_PER_ROW,
 };
 use crate::regimes::{decompose_regimes, RegimeConfig, EXPERTS};
-use crate::train::{train_expert, train_manager, Material};
+use crate::train::{fit_expert, init_expert, train_manager, Hooks, Material, Monitor};
 
 /// Row ranges of the three windows of a dataset.
 #[derive(Debug, Clone)]
@@ -158,6 +159,39 @@ fn score(features: &Features, rows: Vec<usize>, q: &[f32], fee: f64) -> Evaluati
     }
 }
 
+/// Minutes in the blocks that score a checkpoint.
+const BLOCK_MINUTES: usize = 1440;
+
+/// Rows that score a checkpoint: `blocks` runs of one day, evenly spread over the validation rows.
+fn validation_sample(rows: &[usize], blocks: usize) -> Vec<usize> {
+    if blocks == 0 || rows.len() <= BLOCK_MINUTES {
+        return rows.to_vec();
+    }
+    let stride = (rows.len() - BLOCK_MINUTES) / blocks.saturating_sub(1).max(1);
+    let mut sample: Vec<usize> = (0..blocks)
+        .flat_map(|b| {
+            let start = (b * stride).min(rows.len() - BLOCK_MINUTES);
+            rows[start..start + BLOCK_MINUTES].iter().copied()
+        })
+        .collect();
+    sample.sort_unstable();
+    sample.dedup();
+    sample
+}
+
+/// Total return of an expert's greedy policy on `sample`, the score of a checkpoint.
+fn expert_score(
+    expert: &Expert,
+    features: &Features,
+    sample: &[usize],
+    config: &HrlConfig,
+    device: &Device,
+) -> Result<f64, HrlError> {
+    let q = expert_q(expert, features, sample, config, device)?;
+    let held = rollout(&q, sample, features);
+    Ok(paper_metrics(features, sample, &held, config.fee).trr)
+}
+
 impl Experiment<'_> {
     /// Trains and evaluates `variants` (each once), reporting progress through `log`.
     pub fn run(
@@ -177,6 +211,7 @@ impl Experiment<'_> {
         };
         let train_rows = features.valid_rows(self.split.train.clone());
         let validation_rows = features.valid_rows(self.split.validation.clone());
+        let sample = validation_sample(&validation_rows, config.validation_blocks);
         let test_rows = self
             .split
             .test
@@ -232,13 +267,25 @@ impl Experiment<'_> {
                         expert_steps: config.expert_steps * EXPERTS / 2,
                         ..config.clone()
                     };
-                    let expert = train_expert(
+                    let seed = config.seed + 500;
+                    let mut score_it =
+                        |e: &Expert| expert_score(e, &features, &sample, &single, &device);
+                    let monitor = (config.checkpoint_every > 0).then_some(Monitor {
+                        every: config.checkpoint_every,
+                        score: &mut score_it,
+                    });
+                    let initial = init_expert(&single, seed, &device);
+                    let expert = fit_expert(
                         material,
                         &train_rows,
                         &single,
-                        config.seed + 500,
+                        seed,
                         &device,
-                        log,
+                        initial,
+                        Hooks {
+                            log: &mut *log,
+                            monitor,
+                        },
                     )?;
                     let evaluate = |rows: &[usize]| -> Result<Evaluation, HrlError> {
                         let q = expert_q(&expert, &features, rows, config, &device)?;
@@ -277,6 +324,7 @@ impl Experiment<'_> {
                                 &train_rows,
                                 &agent_config,
                                 material,
+                                &sample,
                                 &device,
                                 log,
                             )?;
@@ -293,6 +341,22 @@ impl Experiment<'_> {
                     table_rows.dedup();
                     let table =
                         ExpertTable::build(experts, &features, table_rows, &agent_config, &device)?;
+                    let sample_table = ExpertTable::build(
+                        experts,
+                        &features,
+                        sample.clone(),
+                        &agent_config,
+                        &device,
+                    )?;
+                    let mut score_it = |m: &Manager| -> Result<f64, HrlError> {
+                        let q = manager_q(m, &sample_table, &features, &agent_config, &device)?;
+                        let held = rollout(&q, &sample, &features);
+                        Ok(paper_metrics(&features, &sample, &held, config.fee).trr)
+                    };
+                    let monitor = (config.checkpoint_every > 0).then_some(Monitor {
+                        every: config.checkpoint_every,
+                        score: &mut score_it,
+                    });
                     let manager = train_manager(
                         material,
                         &pool,
@@ -300,7 +364,10 @@ impl Experiment<'_> {
                         &agent_config,
                         config.seed + 100,
                         &device,
-                        log,
+                        Hooks {
+                            log: &mut *log,
+                            monitor,
+                        },
                     )?;
                     let evaluate = |rows: &[usize]| -> Result<Evaluation, HrlError> {
                         let table = ExpertTable::build(
@@ -334,6 +401,8 @@ impl Experiment<'_> {
         Ok(outcomes)
     }
 
+    /// Trains the six experts, one thread each. Their weights are initialised one after another
+    /// (the generator is process-wide), so a seed still gives the same experts.
     #[allow(clippy::too_many_arguments)]
     fn train_experts(
         &self,
@@ -342,11 +411,12 @@ impl Experiment<'_> {
         train_rows: &[usize],
         config: &HrlConfig,
         material: Material<'_>,
+        sample: &[usize],
         device: &Device,
         log: &mut dyn FnMut(String),
     ) -> Result<Vec<Expert>, HrlError> {
         let mut rng = ChaCha12Rng::seed_from_u64(self.config.seed + 900);
-        let mut experts = Vec::with_capacity(EXPERTS);
+        let mut subsets = Vec::with_capacity(EXPERTS);
         for e in 0..EXPERTS {
             let subset = match (variant, regimes) {
                 (Variant::NoMad, Some(regimes)) => {
@@ -368,14 +438,60 @@ impl Experiment<'_> {
                 (_, None) => train_rows.to_vec(),
             };
             log(format!("expert {e}: {} training rows", subset.len()));
-            experts.push(train_expert(
-                material,
-                &subset,
-                config,
-                config.seed + e as u64,
-                device,
-                log,
-            )?);
+            subsets.push(subset);
+        }
+        let initial: Vec<Expert> = (0..EXPERTS)
+            .map(|e| init_expert(config, config.seed + e as u64, device))
+            .collect();
+        let Material { features, demo } = material;
+        let results: Vec<Result<(Expert, Vec<String>), HrlError>> = std::thread::scope(|scope| {
+            let handles: Vec<_> = initial
+                .into_iter()
+                .zip(&subsets)
+                .enumerate()
+                .map(|(e, (expert, subset))| {
+                    let device = device.clone();
+                    scope.spawn(move || {
+                        let mut lines = Vec::new();
+                        let mut push = |line: String| lines.push(format!("expert {e}:{line}"));
+                        let mut score_it =
+                            |m: &Expert| expert_score(m, features, sample, config, &device);
+                        let monitor = (config.checkpoint_every > 0).then_some(Monitor {
+                            every: config.checkpoint_every,
+                            score: &mut score_it,
+                        });
+                        let trained = fit_expert(
+                            Material { features, demo },
+                            subset,
+                            config,
+                            config.seed + e as u64,
+                            &device,
+                            expert,
+                            Hooks {
+                                log: &mut push,
+                                monitor,
+                            },
+                        )?;
+                        Ok((trained, lines))
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .map(|handle| {
+                    handle.join().unwrap_or_else(|_| {
+                        Err(HrlError::Model("an expert thread panicked".to_string()))
+                    })
+                })
+                .collect()
+        });
+        let mut experts = Vec::with_capacity(EXPERTS);
+        for result in results {
+            let (expert, lines) = result?;
+            for line in lines {
+                log(line);
+            }
+            experts.push(expert);
         }
         Ok(experts)
     }

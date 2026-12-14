@@ -122,6 +122,56 @@ pub struct Material<'a> {
     pub demo: &'a [f32],
 }
 
+/// Checkpoint selection: every `every` steps the model is scored on held-out validation rows and
+/// the best-scoring copy is the one returned. Training never sees the rows it is scored on.
+pub struct Monitor<'a, M> {
+    /// Steps between scores; the last step is always scored.
+    pub every: usize,
+    /// Scores a model; higher is better.
+    pub score: &'a mut dyn FnMut(&M) -> Result<f64, HrlError>,
+}
+
+/// What a trainer reports to and asks of its caller.
+pub struct Hooks<'a, M> {
+    /// Receives a progress line now and then.
+    pub log: &'a mut dyn FnMut(String),
+    /// Checkpoint selection, or `None` to keep the last step.
+    pub monitor: Option<Monitor<'a, M>>,
+}
+
+impl<'a, M> Hooks<'a, M> {
+    /// Hooks that only log: the last step is kept.
+    pub fn logging(log: &'a mut dyn FnMut(String)) -> Self {
+        Self { log, monitor: None }
+    }
+}
+
+/// The best-scoring copy seen so far; a later model wins a tie.
+struct Best<M> {
+    score: f64,
+    step: usize,
+    model: M,
+}
+
+impl<M: Clone> Best<M> {
+    fn offer(best: &mut Option<Best<M>>, score: f64, step: usize, model: &M) {
+        if !best.as_ref().is_some_and(|b| score < b.score) {
+            *best = Some(Best {
+                score,
+                step,
+                model: model.clone(),
+            });
+        }
+    }
+}
+
+/// A freshly initialised expert: the weights come from the process-wide generator, which
+/// `seed` resets, so initialise experts one after another.
+pub fn init_expert(config: &HrlConfig, seed: u64, device: &Device) -> Expert {
+    device.seed(seed);
+    Expert::new(config, device)
+}
+
 /// Trains one expert by double DQN with a KL term towards the demonstration policy.
 ///
 /// `rows` are the decision rows of the expert's regime subset; `demo` is [`crate::demo::demo_q`]
@@ -132,7 +182,22 @@ pub fn train_expert(
     config: &HrlConfig,
     seed: u64,
     device: &Device,
-    log: &mut dyn FnMut(String),
+    hooks: Hooks<'_, Expert>,
+) -> Result<Expert, HrlError> {
+    let expert = init_expert(config, seed, device);
+    fit_expert(material, rows, config, seed, device, expert, hooks)
+}
+
+/// Trains an already initialised expert (see [`train_expert`]); it touches no process-wide
+/// state, so several experts can be fitted in parallel threads.
+pub fn fit_expert(
+    material: Material<'_>,
+    rows: &[usize],
+    config: &HrlConfig,
+    seed: u64,
+    device: &Device,
+    mut expert: Expert,
+    hooks: Hooks<'_, Expert>,
 ) -> Result<Expert, HrlError> {
     if rows.is_empty() {
         return Err(HrlError::Insufficient(
@@ -140,9 +205,9 @@ pub fn train_expert(
         ));
     }
     let Material { features, demo } = material;
-    device.seed(seed);
+    let Hooks { log, mut monitor } = hooks;
+    let mut best: Option<Best<Expert>> = None;
     let mut rng = ChaCha12Rng::seed_from_u64(seed);
-    let mut expert = Expert::new(config, device);
     let mut target = expert.clone();
     let mut optim = optimizer();
     let (mut td_sum, mut kl_sum) = (0.0f64, 0.0f64);
@@ -188,8 +253,24 @@ pub fn train_expert(
             td_sum = 0.0;
             kl_sum = 0.0;
         }
+        if let Some(monitor) = monitor.as_mut() {
+            if step % monitor.every.max(1) == 0 || step == config.expert_steps {
+                let score = (monitor.score)(&expert)?;
+                log(format!("  checkpoint {step}: validation score {score:+.4}"));
+                Best::offer(&mut best, score, step, &expert);
+            }
+        }
     }
-    Ok(expert)
+    match best {
+        Some(best) => {
+            log(format!(
+                "  kept the checkpoint of step {} (validation score {:+.4})",
+                best.step, best.score
+            ));
+            Ok(best.model)
+        }
+        None => Ok(expert),
+    }
 }
 
 /// Trains the manager on frozen experts, with the dual memory.
@@ -203,7 +284,7 @@ pub fn train_manager(
     config: &HrlConfig,
     seed: u64,
     device: &Device,
-    log: &mut dyn FnMut(String),
+    hooks: Hooks<'_, Manager>,
 ) -> Result<Manager, HrlError> {
     if pool.is_empty() {
         return Err(HrlError::Insufficient(
@@ -211,6 +292,8 @@ pub fn train_manager(
         ));
     }
     let Material { features, demo } = material;
+    let Hooks { log, mut monitor } = hooks;
+    let mut best: Option<Best<Manager>> = None;
     device.seed(seed);
     let mut rng = ChaCha12Rng::seed_from_u64(seed);
     let mut manager = Manager::new(config, device);
@@ -338,7 +421,23 @@ pub fn train_manager(
             ));
             sums = [0.0; 4];
         }
+        if let Some(monitor) = monitor.as_mut() {
+            if step % monitor.every.max(1) == 0 || step == config.manager_steps {
+                let score = (monitor.score)(&manager)?;
+                log(format!("  checkpoint {step}: validation score {score:+.4}"));
+                Best::offer(&mut best, score, step, &manager);
+            }
+        }
     }
     let _ = Q_PER_ROW;
-    Ok(manager)
+    match best {
+        Some(best) => {
+            log(format!(
+                "  kept the checkpoint of step {} (validation score {:+.4})",
+                best.step, best.score
+            ));
+            Ok(best.model)
+        }
+        None => Ok(manager),
+    }
 }
