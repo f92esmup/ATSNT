@@ -599,3 +599,13 @@ Nueva línea de trabajo, en la rama `claude/bold-mccarthy-3g8eir`: réplica del 
 desviaciones y la aceptación registrada antes de correr están en
 [`docs/plan/medalhft.md`](docs/plan/medalhft.md). `xgb_gate` no se toca. El borrado de las tres
 ramas remotas ya fusionadas que pidió el usuario quedó sin hacer (403 y denegación de permisos).
+
+### MedalHFT: M4 result (2026-12-14)
+
+BTCUSDT, one seed, test window read once. Full model: +7.19 % on the paper's accounting and
++6.95 % net (3 trades) on the tick simulation with Binance costs, +2.32 % with Kraken costs. The
+ablations and the single agent mostly did not trade on the test window, three trades carry the
+result, and the window fell 16 %: read the caveats in `docs/plan/medalhft.md` ("M4 result")
+before citing it. The test window is spent; further comparisons need new data or another
+registered seed. Run it with `medal` (calendars) and `backtest --strategy scheduled_position
+--fill-model tick --shared-config <calendar>` (see the plan for the flags).

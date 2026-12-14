@@ -558,12 +558,14 @@ mod tests {
             resolve_strategy_id(Some("breakout"), None).unwrap(),
             "reference_breakout"
         );
-        // With one registered strategy, naming none picks it.
-        assert_eq!(strategies::strategy_ids(), ["reference_breakout"]);
+        // With several registered strategies, naming none is an error that lists them.
         assert_eq!(
-            resolve_strategy_id(None, None).unwrap(),
-            "reference_breakout"
+            strategies::strategy_ids(),
+            ["reference_breakout", "scheduled_position"]
         );
+        let message = resolve_strategy_id(None, None).unwrap_err().to_string();
+        assert!(message.contains("no strategy named"), "{message}");
+        assert!(message.contains("scheduled_position"), "{message}");
     }
 
     #[test]
