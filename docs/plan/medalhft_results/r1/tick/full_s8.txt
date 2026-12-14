@@ -1,0 +1,68 @@
+============================================================
+     ATSNT - Quantitative Backtesting Engine (100% Rust)    
+============================================================
+[*] Loading market data stream from: data/historical2026/BTCUSDT
+[*] Format: Apache Parquet (High-throughput columnar)
+[*] Using default scheduled_position hyperparameters: stop 0.5 of price, hold at most 720 h
+[*] Input: raw trades, one price event per trade (trade resolution)
+[*] Strategy loaded: scheduled_position
+[*] Capital Allocation: Override set to $10000
+[*] Max Session Drawdown: Override set to 100.00%
+[*] Taker fee: override set to 0.0500%
+[*] Maker fee: override set to 0.0200%
+[*] Monthly kill switch: override set to 1
+[*] Order notional cap: override set to 1000000
+[*] Position notional cap: override set to 1000000
+[*] Initial Capital: $10000
+[*] Notional caps: order 1000000 USDT = 100.00x of equity | position 1000000 USDT = 100.00x of equity | leverage cap 20x
+[*] Replaying discrete market trade ticks...
+
+[*] Fill model: tick-level venue, 1000 ms order latency, tape-walk market fills
+[!] A Buy position of 0.100 @ 61426.1 was still open when the data ended; it is not part of the metrics.
+[TIMING] phase=replay seconds=657.52
+
+============================================================
+               QUANTITATIVE PERFORMANCE REPORT              
+============================================================
+ Raw Ticks Processed:       522295072
+ Total Trades Executed:     8
+ Winning Trades:            4
+ Losing Trades:             4
+ Win Rate:                  50.00%
+ Profit Factor:             0.21
+ Payoff Ratio:              0.21
+ Mathematical Expectancy:   $-480.22 per trade
+------------------------------------------------------------
+ Gross Profit:              $1032.27
+ Gross Loss:                $4874.05
+ Net Profit (Real PnL):     $-3841.78
+ Total Fees Paid (Friction):$63.92
+ Total Slippage Paid:       $6.83
+ Max Drawdown ($):          $4183.64
+ Max Drawdown (%):          40.51%
+ Sortino Ratio (per trade): -0.39
+ Rejected Signals:          none
+============================================================
+
+------------------------------------------------------------
+                   CLOSED TRADES DETAIL                     
+------------------------------------------------------------
+ #1  Long qty:0.1130 entry:$88206.80 exit:$66722.30 (TimeBarrier) gross:$-2427.74 net:$-2447.71 fees:$14.64 hold:2592001s
+ #2  Long qty:0.1130 entry:$66704.36 exit:$70304.90 (TimeBarrier) gross:$406.86 net:$403.35 fees:$7.74 hold:2592001s
+ #3  Long qty:0.1130 entry:$70305.00 exit:$69279.00 (SignalExit) gross:$-115.93 net:$-124.30 fees:$7.89 hold:423592s
+ #4  Long qty:0.1040 entry:$74941.30 exit:$76981.90 (SignalExit) gross:$212.22 net:$199.11 fees:$7.90 hold:2084100s
+ #5  Long qty:0.1220 entry:$65348.21 exit:$64999.50 (SignalExit) gross:$-42.54 net:$-82.29 fees:$7.95 hold:2348399s
+ #6  Long qty:0.1020 entry:$77797.28 exit:$81275.60 (TimeBarrier) gross:$354.78 net:$297.66 fees:$9.04 hold:2592003s
+ #7  Long qty:0.1010 entry:$81271.20 exit:$82903.80 (TimeBarrier) gross:$164.89 net:$132.14 fees:$8.29 hold:2591997s
+ #8  Long qty:0.1010 entry:$82900.16 exit:$61431.90 (TimeBarrier) gross:$-2168.29 net:$-2219.73 fees:$7.28 hold:2591996s
+------------------------------------------------------------
+
+------------------------------------------------------------
+                       STRATEGY AUDIT                       
+------------------------------------------------------------
+{
+  "entries_requested": 9,
+  "exits_requested": 815
+}
+------------------------------------------------------------
+[TIMING] phase=total seconds=657.53

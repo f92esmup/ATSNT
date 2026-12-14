@@ -236,3 +236,66 @@ one epoch. The gap to the paper's 15 epochs is therefore not closed; the evidenc
 not ask for it, and five seeds of each variant would not fit in the time otherwise. Frozen settings:
 `docs/plan/medalhft_config_r1.json`. The five seeds 7 to 11 run with them on the six variants, and
 the test window 2026-01-01 to 2026-11-30 is read once, in the same process, with nothing tuned after.
+
+## R1 result (2026-12-14): BTCUSDT, five seeds, test window 2026-01-01 to 2026-11-30 read once
+
+Frozen settings: `docs/plan/medalhft_config_r1.json` (4,000 steps per expert, 4,000 for the manager,
+checkpoints every 1,000 steps on a 40-day sample of validation, seeds 7 to 11, six variants).
+Dataset `data/minute_ds/btcusdt_2023_2026.csv` (sha256
+`3e3fdcaa7cf337bea24931785ff3dbc1f74165862e1ca5b9278250474ff9ad81`). Train 2023-01-02 to
+2024-12-25, validation 2024-12-26 to 2025-06-18; the rows of 2025-06-19 to 2025-12-31 are used by
+neither. Every seed ran in one process, ~113 min wall each, five at once on four cores. Raw outputs:
+`docs/plan/medalhft_results/r1/`.
+
+### Paper accounting, test window (TRR, %)
+
+| Variant | seed 7 | 8 | 9 | 10 | 11 | mean | positive seeds |
+|---|---|---|---|---|---|---|---|
+| full | +31.62 | -38.66 | 0.00 | -43.33 | -33.11 | **-16.70** | 1/5 |
+| no MAD | +7.92 | 0.00 | +3.11 | -32.42 | +31.53 | +2.03 | 3/5 |
+| no observer | 0.00 | -9.47 | -1.23 | +0.75 | -24.34 | -6.86 | 1/5 |
+| no memory | -24.83 | +5.43 | 0.00 | -5.93 | -33.60 | -11.79 | 1/5 |
+| single agent | -19.57 | -11.46 | -15.41 | -27.31 | +12.62 | -12.23 | 1/5 |
+| buy and hold | -32.00 | -32.00 | -32.00 | -32.00 | -32.00 | -32.00 | 0/5 |
+
+Validation TRR of the full model by seed: +54.52, +15.60, 0.00, +7.75, +7.72 (a seed with 0.00 never
+trades). The validation results differ from the pilot (+27.58 %) only because the seed differs.
+
+### Tick simulation of the full model, test window (Binance costs, latency 1 s, funding, no kill switches, 10,000 USDT)
+
+| Seed | Net PnL | Net return | Closed trades | Fees | Max drawdown |
+|---|---|---|---|---|---|
+| 7 | +2,161.27 | +21.61 % | 13 | 153.66 | 23.79 % |
+| 8 | -3,841.78 | -38.42 % | 8 | 63.92 | 40.51 % |
+| 9 | 0 (no entry) | 0.00 % | 0 | 0 | 0 |
+| 10 | -4,152.87 | -41.53 % | 12 | 97.02 | 59.06 % |
+| 11 | -3,574.71 | -35.75 % | 11 | 88.36 | 44.35 % |
+| mean | -1,881.62 | **-18.82 %** | 44 | | |
+
+Seed 7 with Kraken fees (taker 0.80 %): +8.95 (+0.09 %), fees 2,238.21. Buy and hold was not run on
+the tick simulation for 2026: the paper accounting above (-32.00 %) is the reference.
+
+### Verdict on the registered acceptance
+
+1. **Failed.** Mean net return -18.82 %; one seed of five is positive (needed three).
+2. **Failed.** The full model beats buy and hold (-16.70 % against -32.00 %) but not the single
+   agent (-12.23 %). Its mean Sharpe is negative as well.
+3. **Failed.** The mean of no MAD (+2.03 %), no observer (-6.86 %) and no memory (-11.79 %) is higher
+   than that of the full model. No component earns its place on this window.
+4. **Failed.** 44 closed trades across the seeds, but in the one positive seed (7) a single trade
+   (+1,550.14) carries 72 % of the net profit.
+5. See the repeat below.
+
+### Reading
+
+On the paper's period the full model did well on validation in some seeds and, on data it had never
+seen, lost money in four of five seeds with large drawdowns; the one good seed is the one a single
+trade made. The spread between seeds (from +31.62 % to -43.33 % on the same data and settings) is
+larger than any difference between variants, so no ablation says anything about its component. 2026
+fell sharply (buy and hold -32 %), which also tests the model in a way 2025 H2 did not.
+This does **not** confirm the paper's results. It does not refute them either: the budget is about
+one epoch and not fifteen, the book features are a proxy, MAD runs on 15-minute samples, and the
+hyperparameters the paper leaves open are mine. The two remaining distances to the paper that could
+change the verdict are the training budget (the pilots on validation did not call for more) and the
+authors' dataset. The 2026 window is now spent: any further change needs new data or a new
+registered protocol.
