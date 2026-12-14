@@ -14,6 +14,7 @@ pub mod error;
 pub mod mad;
 pub mod memory;
 pub mod nets;
+pub mod pipeline;
 pub mod policy;
 pub mod regimes;
 pub mod train;

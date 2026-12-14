@@ -7,6 +7,7 @@ use crate::error::HrlError;
 
 /// Hyper-parameters of the observer, the experts, the manager and the memory.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct HrlConfig {
     /// Hidden width `H` of every layer (the paper uses 64).
     pub hidden: usize,

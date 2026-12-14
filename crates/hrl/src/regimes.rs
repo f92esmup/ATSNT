@@ -23,6 +23,7 @@ pub const EXPERT_NAMES: [&str; EXPERTS] = [
 
 /// Settings of the three decompositions and of the subsampling they run on.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct RegimeConfig {
     /// MAD runs on every `sample_every`-th row; labels are projected back to every minute.
     pub sample_every: usize,

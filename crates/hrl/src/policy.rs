@@ -29,6 +29,10 @@ pub fn expert_q(
     config: &HrlConfig,
     device: &Device,
 ) -> Result<Vec<f32>, HrlError> {
+    // Inference runs on the plain device with a gradient-free copy of the network: an autodiff
+    // graph recorded over hundreds of thousands of rows would only hold memory.
+    let (expert, device) = (expert.valid(), device.clone().without_autodiff());
+    let device = &device;
     let mut out = vec![0.0f32; rows.len() * Q_PER_ROW];
     for (chunk_index, chunk) in rows.chunks(CHUNK).enumerate() {
         let batch = features.state(chunk, config);
@@ -106,6 +110,8 @@ pub fn manager_q(
     config: &HrlConfig,
     device: &Device,
 ) -> Result<Vec<f32>, HrlError> {
+    let (manager, device) = (manager.valid(), device.clone().without_autodiff());
+    let device = &device;
     let mut out = vec![0.0f32; table.rows.len() * Q_PER_ROW];
     for (chunk_index, chunk) in table.rows.chunks(CHUNK).enumerate() {
         let batch = features.state(chunk, config);
