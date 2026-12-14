@@ -113,3 +113,9 @@ GA did not pass, so plan v4 stops the Kraken route. Nothing below is built until
   (`tests/time_barrier_parity.rs`). The bar count that only the bar engine applied is gone.
 - There is no live loop: no binary trades live or on paper. The paper runtime, the clock port and
   `SessionDriver::on_idle` were removed (2026-11-17) because nothing called them. Git keeps them.
+
+## MedalHFT replication (2026-12-14)
+
+Plan and pre-registered acceptance: [`plan/medalhft.md`](plan/medalhft.md). Phases M0 (plan), M1
+(data and minute features), M2 (`hrl` crate), M3 (`scheduled_position` strategy and tick
+execution), M4 (experiments). Status: M0 done.

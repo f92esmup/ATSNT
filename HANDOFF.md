@@ -591,3 +591,11 @@ Se retiró `swarm_consensus` (código, `calibrate_feeds`, `prune_swarm`, configs
 La estrategia de test del motor es ahora `reference_breakout`; sus goldens se regeneraron porque la
 estrategia es otra, no porque el motor cambiara. El plan vigente es `docs/plan/xgb-gate.md`. Las
 secciones anteriores de este documento que hablan del swarm son historia.
+
+## Actualización del 2026-12-14: réplica de MedalHFT
+
+Nueva línea de trabajo, en la rama `claude/bold-mccarthy-3g8eir`: réplica del paper arXiv 2612.16415
+(aprendizaje por refuerzo jerárquico con observador de frecuencias), BTCUSDT primero. El plan, las
+desviaciones y la aceptación registrada antes de correr están en
+[`docs/plan/medalhft.md`](docs/plan/medalhft.md). `xgb_gate` no se toca. El borrado de las tres
+ramas remotas ya fusionadas que pidió el usuario quedó sin hacer (403 y denegación de permisos).
