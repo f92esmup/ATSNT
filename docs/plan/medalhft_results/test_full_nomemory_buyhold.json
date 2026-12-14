@@ -1,0 +1,131 @@
+{
+  "config": {
+    "batch": 128,
+    "coordination_weight": 0.10000000149011612,
+    "decay_long": 0.0005000000237487257,
+    "decay_short": 0.009999999776482582,
+    "demo_temperature": 1.0,
+    "diversity_weight": 0.10000000149011612,
+    "expert_steps": 4000,
+    "fee": 0.0002,
+    "gamma": 0.9900000095367432,
+    "hidden": 64,
+    "kl_weight": 0.10000000149011612,
+    "learning_rate": 0.001,
+    "long_memory": 512,
+    "manager_pool": 150000,
+    "manager_steps": 4000,
+    "memory_top_k": 8,
+    "memory_weight": 0.10000000149011612,
+    "priority_exponent": 0.5,
+    "r_max": 32,
+    "r_min": 8,
+    "r_power": 1.0,
+    "reward_scale": 1000.0,
+    "seed": 7,
+    "short_memory": 4096,
+    "steps_1m": 15,
+    "steps_3m": 5,
+    "steps_5m": 3,
+    "target_sync": 200,
+    "use_observer": true
+  },
+  "dataset": "data/minute_ds/btcusdt_2023_2025.csv",
+  "regimes": {
+    "cutoff": 0.1,
+    "jump": 4,
+    "liq_penalty": 5.0,
+    "min_size": 8,
+    "order": 2,
+    "rbf_gamma": 1.0,
+    "sample_every": 15,
+    "theta_avg": 0.1,
+    "theta_slope": 0.0,
+    "trend_penalty": 2.0,
+    "vol_penalty": 15.0
+  },
+  "results": [
+    {
+      "test": {
+        "asr": 0.7156814558796302,
+        "avol": 0.2122490941019724,
+        "calmar_annual": 1.4416533018800908,
+        "calmar_paper": 2.742871578919503e-6,
+        "decisions": 282240,
+        "exposure": 0.16049107142857144,
+        "mdd": 0.10536703968834438,
+        "trades": 6,
+        "trr": 0.07190161577415433
+      },
+      "test_calendar_steps": 6,
+      "validation": {
+        "asr": 2.5701243610667395,
+        "avol": 0.2097745412868178,
+        "calmar_annual": 7.872927648585689,
+        "calmar_paper": 0.000014978933882392863,
+        "decisions": 252000,
+        "exposure": 0.10922222222222222,
+        "mdd": 0.06848108898723393,
+        "trades": 6,
+        "trr": 0.28139373594852546
+      },
+      "validation_calendar_steps": 6,
+      "variant": "full"
+    },
+    {
+      "test": {
+        "asr": 0.0,
+        "avol": 0.0,
+        "calmar_annual": 0.0,
+        "calmar_paper": 0.0,
+        "decisions": 282240,
+        "exposure": 0.0,
+        "mdd": 0.0,
+        "trades": 0,
+        "trr": 0.0
+      },
+      "test_calendar_steps": 0,
+      "validation": {
+        "asr": 1.9996872683680784,
+        "avol": 0.1763933079766538,
+        "calmar_annual": 4.7928005510037535,
+        "calmar_paper": 9.118722509520079e-6,
+        "decisions": 252000,
+        "exposure": 0.08613492063492063,
+        "mdd": 0.07359610491456225,
+        "trades": 24,
+        "trr": 0.17546502284093202
+      },
+      "validation_calendar_steps": 24,
+      "variant": "no_memory"
+    },
+    {
+      "test": {
+        "asr": -0.6108773832353609,
+        "avol": 0.4100406084521495,
+        "calmar_annual": -0.6956378538538313,
+        "calmar_paper": -1.3235118985042451e-6,
+        "decisions": 282240,
+        "exposure": 1.0,
+        "mdd": 0.3600789297531767,
+        "trades": 1,
+        "trr": -0.16447252648738786
+      },
+      "test_calendar_steps": 1,
+      "validation": {
+        "asr": 0.47319513479835124,
+        "avol": 0.5169956852454562,
+        "calmar_annual": 0.7667665727358254,
+        "calmar_paper": 1.458840511293427e-6,
+        "decisions": 252000,
+        "exposure": 1.0,
+        "mdd": 0.3190538707197602,
+        "trades": 1,
+        "trr": 0.054660583493796766
+      },
+      "validation_calendar_steps": 1,
+      "variant": "buy_and_hold"
+    }
+  ],
+  "seconds": 2222.772111761
+}

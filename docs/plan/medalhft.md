@@ -109,3 +109,79 @@ report.
   the exact taker fee on both legs and the notional.
 - `medal` writes `<variant>_<window>.json` calendars; they are the `--shared-config` of
   `backtest --strategy scheduled_position --fill-model tick`.
+
+## M4 result (2026-12-14): BTCUSDT, one seed, test window read once
+
+Settings frozen before any validation result was read: `docs/plan/medalhft_config.json`
+(4000 steps per expert, 4000 for the manager, a 150,000-row manager pool, seed 7; the other
+defaults are those of `hrl::config` and `hrl::regimes`). Nothing was tuned after validation. The
+single-agent baseline got 12,000 steps, the budget of the six experts. Raw outputs are in
+`docs/plan/medalhft_results/`.
+
+### Paper accounting (close to close, fee 0.02 %, no latency)
+
+| Variant | Validation TRR | MDD | ASR | Trades | Test TRR | MDD | ASR | Trades | Exposure |
+|---|---|---|---|---|---|---|---|---|---|
+| **full** | +28.14 % | 6.85 % | 2.57 | 6 | **+7.19 %** | 10.54 % | 0.72 | 6 | 16.0 % |
+| no memory | +17.55 % | 7.36 % | 2.00 | 24 | 0.00 % | 0 | 0 | 0 | 0 % |
+| no MAD | +7.08 % | 8.04 % | 1.10 | 18 | 0.00 % | 0 | 0 | 0 | 0 % |
+| no observer | -10.05 % | 31.12 % | -0.24 | 9 | -15.07 % | 38.67 % | -0.62 | 13 | 75.5 % |
+| single agent | 0.00 % | 0 | 0 | 0 | 0.00 % | 0 | 0 | 0 | 0 % |
+| buy and hold | +5.47 % | 31.91 % | 0.47 | 1 | -16.45 % | 36.01 % | -0.61 | 1 | 100 % |
+
+### Tick simulation of the test window (the verdict)
+
+`backtest --strategy scheduled_position --fill-model tick`, 295 million aggTrades, order latency
+1 s, tape-walk market fills, Binance USD-M funding history, 10,000 USDT, one full-notional long at
+1x. The account's daily and monthly kill switches and the notional caps were lifted (flags added
+to `backtest`), because the paper has none. A catastrophic stop 50 % away and a 30-day time barrier
+remain.
+
+| Variant | Fees | Closed trades | Net PnL | Net return | Fees paid | Max drawdown |
+|---|---|---|---|---|---|---|
+| full, Binance (taker 0.05 %) | Binance | 3 | **+694.66** | **+6.95 %** | 29.86 | 11.96 % |
+| full, Kraken (0.80 % taker) | Kraken sensitivity | 3 | +232.05 | +2.32 % | 472.03 | 12.47 % |
+| no observer, Binance | Binance | 8 closed, 1 open | -1,614.82 | -16.15 % | 79.11 | 39.61 % |
+| buy and hold, Binance | Binance | 6 closed, 1 open | -2,026.90 | -20.27 % | 60.89 | 36.87 % |
+
+The open position at the end of the data is not counted by the simulator, so the last two rows
+leave out its unrealised result. Buy and hold is re-entered every 30 days by the time barrier,
+which costs one fee a month.
+
+### Registered acceptance
+
+1. Net return after Binance-style costs on the tick simulation is positive: **met** (+6.95 %).
+2. The full model beats the single agent and buy and hold on return and on Sharpe: **met**, but
+   the single agent never trades (0 %, ASR 0), so the comparison with it only says that the full
+   model made money while the other stayed out.
+3. Each ablation scores below the full model: **met on return**, but two of the three ablations
+   (no MAD, no memory) also never trade on the test window. Only the no-observer ablation is a
+   losing policy that trades.
+4. Retraining with the same seed is byte-identical: **met**. The validation calendars of the
+   validation-only run and of the run that also read the test window are identical files, and the
+   validation metrics agree to the last digit.
+
+### How far this evidence goes
+
+- It is one seed on one asset and one window. The full model closed **three** trades in the
+  tick simulation; one of them (November 21 to 30, +719.57 net) carries more than the whole net
+  profit, so without it the run is slightly negative.
+- The test window fell (BTC -16 %), so any policy that stays out most of the time beats buy and
+  hold. The full model was long 16 % of the time. That is not evidence of timing skill by itself.
+- A policy that does not trade scores 0, so the ablation and single-agent comparisons mostly
+  measure "traded" against "did not trade". On validation, where all variants did trade, the
+  ordering is the paper's (full > no memory > no MAD > buy and hold > no observer; single agent
+  never traded), which is consistent with the paper but is one seed.
+- The paper's ASR of about 3.4 and its returns are not reproduced; its dataset, order-book
+  features and compute are not available, and the book proxy differs (see the deviations table).
+- Calendar steps are 6 for the full model; the strategy audit counts 260 exit requests because it
+  repeats the request until the order fills, which does not change any trade.
+- The test window is now read. Changing any setting and running it again would leave the
+  protocol; a further comparison needs new data (the next period) or another seed registered
+  before it runs.
+
+### Next steps that would settle it
+
+Five seeds, the other five assets, the authors' dataset in place of the `bookDepth` proxy, a
+longer budget (the paper trains 15 epochs on GPUs), and the same tick simulation on a period after
+2025-12-31 as it becomes available.
