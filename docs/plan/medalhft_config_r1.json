@@ -1,0 +1,1 @@
+{"expert_steps":4000,"manager_steps":4000,"manager_pool":150000,"checkpoint_every":1000,"validation_blocks":40,"seed":7}

@@ -1,0 +1,72 @@
+============================================================
+     ATSNT - Quantitative Backtesting Engine (100% Rust)    
+============================================================
+[*] Loading market data stream from: data/historical2026/BTCUSDT
+[*] Format: Apache Parquet (High-throughput columnar)
+[*] Using default scheduled_position hyperparameters: stop 0.5 of price, hold at most 720 h
+[*] Input: raw trades, one price event per trade (trade resolution)
+[*] Strategy loaded: scheduled_position
+[*] Capital Allocation: Override set to $10000
+[*] Max Session Drawdown: Override set to 100.00%
+[*] Taker fee: override set to 0.0500%
+[*] Monthly kill switch: override set to 1
+[*] Order notional cap: override set to 1000000
+[*] Position notional cap: override set to 1000000
+[*] Initial Capital: $10000
+[*] Notional caps: order 1000000 USDT = 100.00x of equity | position 1000000 USDT = 100.00x of equity | leverage cap 20x
+[*] Replaying discrete market trade ticks...
+
+[*] Fill model: tick-level venue, 1000 ms order latency, tape-walk market fills
+[!] A Buy position of 0.218 @ 55587.957339449541284403669725 was still open when the data ended; it is not part of the metrics.
+[TIMING] phase=replay seconds=440.62
+
+============================================================
+               QUANTITATIVE PERFORMANCE REPORT              
+============================================================
+ Raw Ticks Processed:       522295072
+ Total Trades Executed:     13
+ Winning Trades:            10
+ Losing Trades:             3
+ Win Rate:                  76.92%
+ Profit Factor:             1.95
+ Payoff Ratio:              0.58
+ Mathematical Expectancy:   $166.25 per trade
+------------------------------------------------------------
+ Gross Profit:              $4434.00
+ Gross Loss:                $2272.72
+ Net Profit (Real PnL):     $2161.27
+ Total Fees Paid (Friction):$153.66
+ Total Slippage Paid:       $44.29
+ Max Drawdown ($):          $3464.45
+ Max Drawdown (%):          23.79%
+ Sortino Ratio (per trade): 0.45
+ Rejected Signals:          none
+============================================================
+
+------------------------------------------------------------
+                   CLOSED TRADES DETAIL                     
+------------------------------------------------------------
+ #1  Long qty:0.1130 entry:$88206.80 exit:$89651.95 (SignalExit) gross:$163.30 net:$151.39 fees:$15.93 hold:75360s
+ #2  Long qty:0.1190 entry:$85324.56 exit:$83171.70 (SignalExit) gross:$-256.19 net:$-267.24 fees:$12.75 hold:87660s
+ #3  Long qty:0.1240 entry:$79384.35 exit:$78331.10 (SignalExit) gross:$-130.60 net:$-140.39 fees:$9.77 hold:78120s
+ #4  Long qty:0.1610 entry:$60219.10 exit:$69846.60 (SignalExit) gross:$1550.02 net:$1550.14 fees:$13.75 hold:790380s
+ #5  Long qty:0.1670 entry:$67409.80 exit:$68009.60 (SignalExit) gross:$100.16 net:$86.75 fees:$12.71 hold:343739s
+ #6  Long qty:0.1780 entry:$63553.22 exit:$64116.30 (SignalExit) gross:$100.22 net:$88.86 fees:$11.36 hold:239s
+ #7  Long qty:0.1690 entry:$67603.30 exit:$69987.20 (SignalExit) gross:$402.87 net:$391.82 fees:$11.62 hold:50399s
+ #8  Long qty:0.1770 entry:$66944.98 exit:$72178.60 (SignalExit) gross:$926.35 net:$910.83 fees:$12.31 hold:1140959s
+ #9  Long qty:0.1700 entry:$74941.30 exit:$76779.40 (SignalExit) gross:$312.47 net:$291.06 fees:$12.89 hold:2082600s
+ #10 Long qty:0.2230 entry:$58586.71 exit:$59760.99 (SignalExit) gross:$261.86 net:$242.84 fees:$26.22 hold:288420s
+ #11 Long qty:0.1730 entry:$76858.09 exit:$80884.67 (SignalExit) gross:$696.59 net:$671.45 fees:$31.60 hold:248879s
+ #12 Long qty:0.1760 entry:$78913.60 exit:$79270.03 (SignalExit) gross:$62.73 net:$48.81 fees:$13.92 hold:420s
+ #13 Long qty:0.1900 entry:$73676.70 exit:$63991.79 (SignalExit) gross:$-1840.13 net:$-1865.08 fees:$13.07 hold:613620s
+------------------------------------------------------------
+
+------------------------------------------------------------
+                       STRATEGY AUDIT                       
+------------------------------------------------------------
+{
+  "entries_requested": 14,
+  "exits_requested": 6054
+}
+------------------------------------------------------------
+[TIMING] phase=total seconds=440.66

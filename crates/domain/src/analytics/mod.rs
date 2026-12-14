@@ -10,6 +10,7 @@
 pub mod candle_features;
 pub mod feeds;
 pub mod indicators;
+pub mod minute_features;
 pub mod stats;
 
 pub use candle_features::{
@@ -21,4 +22,8 @@ pub use feeds::{
     VolumeBarAggregator,
 };
 pub use indicators::{AlmaSlope, AtrRatio, BarInput, VwapDeviation, WilderAtr, WilderRsi};
+pub use minute_features::{
+    DepthSnapshot, MinuteBar, MinuteFeatureEngine, MinuteRow, MINUTE_FEATURE_COUNT,
+    MINUTE_FEATURE_NAMES, MINUTE_MS, MINUTE_WARM_UP,
+};
 pub use stats::{RollingZScore, ZScoreResult};

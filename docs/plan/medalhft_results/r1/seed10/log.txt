@@ -1,0 +1,407 @@
+dataset 2057761 rows; train 0..1042560 validation 1042560..1294560 test Some(1576800..2057760)
+rows: train 1042546 validation 252000 test 480960
+MAD segments (trend, volatility, liquidity): [83, 563, 1511], 2.0s
+== full ==
+expert 0: 606286 training rows
+expert 1: 436260 training rows
+expert 2: 520800 training rows
+expert 3: 521746 training rows
+expert 4: 520680 training rows
+expert 5: 521866 training rows
+expert 0:  step 500/4000: td 0.2582 kl 0.0541
+expert 0:  step 1000/4000: td 0.2311 kl 0.0533
+expert 0:  checkpoint 1000: validation score -0.1821
+expert 0:  step 1500/4000: td 0.2384 kl 0.0538
+expert 0:  step 2000/4000: td 0.2307 kl 0.0520
+expert 0:  checkpoint 2000: validation score -0.0728
+expert 0:  step 2500/4000: td 0.2586 kl 0.0535
+expert 0:  step 3000/4000: td 0.2574 kl 0.0522
+expert 0:  checkpoint 3000: validation score -0.1761
+expert 0:  step 3500/4000: td 0.2605 kl 0.0542
+expert 0:  step 4000/4000: td 0.2573 kl 0.0544
+expert 0:  checkpoint 4000: validation score -0.1714
+expert 0:  kept the checkpoint of step 2000 (validation score -0.0728)
+expert 1:  step 500/4000: td 0.2188 kl 0.0480
+expert 1:  step 1000/4000: td 0.1946 kl 0.0474
+expert 1:  checkpoint 1000: validation score -0.0545
+expert 1:  step 1500/4000: td 0.2076 kl 0.0475
+expert 1:  step 2000/4000: td 0.2186 kl 0.0471
+expert 1:  checkpoint 2000: validation score -0.1488
+expert 1:  step 2500/4000: td 0.2198 kl 0.0487
+expert 1:  step 3000/4000: td 0.2109 kl 0.0483
+expert 1:  checkpoint 3000: validation score -0.1845
+expert 1:  step 3500/4000: td 0.2173 kl 0.0480
+expert 1:  step 4000/4000: td 0.2214 kl 0.0477
+expert 1:  checkpoint 4000: validation score -0.0622
+expert 1:  kept the checkpoint of step 1000 (validation score -0.0545)
+expert 2:  step 500/4000: td 0.3864 kl 0.0797
+expert 2:  step 1000/4000: td 0.3452 kl 0.0789
+expert 2:  checkpoint 1000: validation score +0.0000
+expert 2:  step 1500/4000: td 0.3853 kl 0.0807
+expert 2:  step 2000/4000: td 0.3653 kl 0.0792
+expert 2:  checkpoint 2000: validation score -0.1509
+expert 2:  step 2500/4000: td 0.3583 kl 0.0767
+expert 2:  step 3000/4000: td 0.3465 kl 0.0768
+expert 2:  checkpoint 3000: validation score +0.0215
+expert 2:  step 3500/4000: td 0.3812 kl 0.0778
+expert 2:  step 4000/4000: td 0.3706 kl 0.0798
+expert 2:  checkpoint 4000: validation score +0.0000
+expert 2:  kept the checkpoint of step 3000 (validation score +0.0215)
+expert 3:  step 500/4000: td 0.1019 kl 0.0259
+expert 3:  step 1000/4000: td 0.0924 kl 0.0259
+expert 3:  checkpoint 1000: validation score -0.1877
+expert 3:  step 1500/4000: td 0.0869 kl 0.0258
+expert 3:  step 2000/4000: td 0.1020 kl 0.0262
+expert 3:  checkpoint 2000: validation score -0.1715
+expert 3:  step 2500/4000: td 0.0881 kl 0.0245
+expert 3:  step 3000/4000: td 0.0941 kl 0.0241
+expert 3:  checkpoint 3000: validation score -0.1409
+expert 3:  step 3500/4000: td 0.0854 kl 0.0243
+expert 3:  step 4000/4000: td 0.0897 kl 0.0250
+expert 3:  checkpoint 4000: validation score -0.1656
+expert 3:  kept the checkpoint of step 3000 (validation score -0.1409)
+expert 4:  step 500/4000: td 0.4418 kl 0.0785
+expert 4:  step 1000/4000: td 0.3977 kl 0.0787
+expert 4:  checkpoint 1000: validation score -0.1045
+expert 4:  step 1500/4000: td 0.4058 kl 0.0790
+expert 4:  step 2000/4000: td 0.4267 kl 0.0791
+expert 4:  checkpoint 2000: validation score +0.0000
+expert 4:  step 2500/4000: td 0.3746 kl 0.0801
+expert 4:  step 3000/4000: td 0.3842 kl 0.0792
+expert 4:  checkpoint 3000: validation score -0.1615
+expert 4:  step 3500/4000: td 0.3690 kl 0.0776
+expert 4:  step 4000/4000: td 0.3739 kl 0.0785
+expert 4:  checkpoint 4000: validation score -0.0776
+expert 4:  kept the checkpoint of step 2000 (validation score +0.0000)
+expert 5:  step 500/4000: td 0.1193 kl 0.0256
+expert 5:  step 1000/4000: td 0.0918 kl 0.0248
+expert 5:  checkpoint 1000: validation score +0.0000
+expert 5:  step 1500/4000: td 0.0870 kl 0.0248
+expert 5:  step 2000/4000: td 0.0836 kl 0.0251
+expert 5:  checkpoint 2000: validation score -0.0970
+expert 5:  step 2500/4000: td 0.0831 kl 0.0237
+expert 5:  step 3000/4000: td 0.0844 kl 0.0241
+expert 5:  checkpoint 3000: validation score -0.1282
+expert 5:  step 3500/4000: td 0.0870 kl 0.0241
+expert 5:  step 4000/4000: td 0.0900 kl 0.0249
+expert 5:  checkpoint 4000: validation score +0.0165
+expert 5:  kept the checkpoint of step 4000 (validation score +0.0165)
+  manager step 250/4000: td 0.2108 kl 0.0512 mem 0.0004 coord 0.0001 (memory 4096+512)
+  manager step 500/4000: td 0.2338 kl 0.0485 mem 0.0004 coord 0.0001 (memory 4096+512)
+  manager step 750/4000: td 0.2150 kl 0.0496 mem 0.0004 coord 0.0001 (memory 4096+512)
+  manager step 1000/4000: td 0.2084 kl 0.0498 mem 0.0004 coord 0.0001 (memory 4096+512)
+  checkpoint 1000: validation score -0.1041
+  manager step 1250/4000: td 0.2193 kl 0.0509 mem 0.0003 coord 0.0001 (memory 4096+512)
+  manager step 1500/4000: td 0.2053 kl 0.0489 mem 0.0004 coord 0.0001 (memory 4096+512)
+  manager step 1750/4000: td 0.2613 kl 0.0503 mem 0.0004 coord 0.0002 (memory 4096+512)
+  manager step 2000/4000: td 0.2227 kl 0.0510 mem 0.0005 coord 0.0002 (memory 4096+512)
+  checkpoint 2000: validation score -0.0355
+  manager step 2250/4000: td 0.2334 kl 0.0513 mem 0.0006 coord 0.0003 (memory 4096+512)
+  manager step 2500/4000: td 0.2395 kl 0.0510 mem 0.0007 coord 0.0004 (memory 4096+512)
+  manager step 2750/4000: td 0.2093 kl 0.0501 mem 0.0006 coord 0.0002 (memory 4096+512)
+  manager step 3000/4000: td 0.2136 kl 0.0497 mem 0.0005 coord 0.0002 (memory 4096+512)
+  checkpoint 3000: validation score -0.0414
+  manager step 3250/4000: td 0.2281 kl 0.0504 mem 0.0006 coord 0.0004 (memory 4096+512)
+  manager step 3500/4000: td 0.2476 kl 0.0528 mem 0.0007 coord 0.0004 (memory 4096+512)
+  manager step 3750/4000: td 0.2603 kl 0.0514 mem 0.0010 coord 0.0006 (memory 4096+512)
+  manager step 4000/4000: td 0.2276 kl 0.0504 mem 0.0009 coord 0.0006 (memory 4096+512)
+  checkpoint 4000: validation score -0.0464
+  kept the checkpoint of step 2000 (validation score -0.0355)
+full: validation TRR +0.0775 ASR 0.56 trades 1 (2365s)
+== no_mad ==
+expert 0: 606286 training rows
+expert 1: 436260 training rows
+expert 2: 520800 training rows
+expert 3: 521746 training rows
+expert 4: 520680 training rows
+expert 5: 521866 training rows
+expert 0:  step 500/4000: td 0.2320 kl 0.0518
+expert 0:  step 1000/4000: td 0.2401 kl 0.0541
+expert 0:  checkpoint 1000: validation score -0.1842
+expert 0:  step 1500/4000: td 0.2209 kl 0.0542
+expert 0:  step 2000/4000: td 0.2554 kl 0.0551
+expert 0:  checkpoint 2000: validation score -0.1237
+expert 0:  step 2500/4000: td 0.2518 kl 0.0551
+expert 0:  step 3000/4000: td 0.2217 kl 0.0561
+expert 0:  checkpoint 3000: validation score -0.1902
+expert 0:  step 3500/4000: td 0.2089 kl 0.0548
+expert 0:  step 4000/4000: td 0.2235 kl 0.0546
+expert 0:  checkpoint 4000: validation score -0.1783
+expert 0:  kept the checkpoint of step 2000 (validation score -0.1237)
+expert 1:  step 500/4000: td 0.2507 kl 0.0526
+expert 1:  step 1000/4000: td 0.2392 kl 0.0525
+expert 1:  checkpoint 1000: validation score -0.1237
+expert 1:  step 1500/4000: td 0.1961 kl 0.0572
+expert 1:  step 2000/4000: td 0.2210 kl 0.0549
+expert 1:  checkpoint 2000: validation score -0.0208
+expert 1:  step 2500/4000: td 0.2093 kl 0.0539
+expert 1:  step 3000/4000: td 0.2293 kl 0.0529
+expert 1:  checkpoint 3000: validation score -0.0247
+expert 1:  step 3500/4000: td 0.2364 kl 0.0519
+expert 1:  step 4000/4000: td 0.2129 kl 0.0521
+expert 1:  checkpoint 4000: validation score -0.0190
+expert 1:  kept the checkpoint of step 4000 (validation score -0.0190)
+expert 2:  step 500/4000: td 0.2308 kl 0.0529
+expert 2:  step 1000/4000: td 0.2373 kl 0.0542
+expert 2:  checkpoint 1000: validation score -0.1866
+expert 2:  step 1500/4000: td 0.2254 kl 0.0561
+expert 2:  step 2000/4000: td 0.2545 kl 0.0516
+expert 2:  checkpoint 2000: validation score -0.1313
+expert 2:  step 2500/4000: td 0.2552 kl 0.0519
+expert 2:  step 3000/4000: td 0.2565 kl 0.0507
+expert 2:  checkpoint 3000: validation score +0.0221
+expert 2:  step 3500/4000: td 0.2520 kl 0.0502
+expert 2:  step 4000/4000: td 0.2431 kl 0.0507
+expert 2:  checkpoint 4000: validation score +0.0000
+expert 2:  kept the checkpoint of step 3000 (validation score +0.0221)
+expert 3:  step 500/4000: td 0.2392 kl 0.0525
+expert 3:  step 1000/4000: td 0.2618 kl 0.0521
+expert 3:  checkpoint 1000: validation score +0.0000
+expert 3:  step 1500/4000: td 0.2388 kl 0.0524
+expert 3:  step 2000/4000: td 0.2173 kl 0.0503
+expert 3:  checkpoint 2000: validation score -0.1735
+expert 3:  step 2500/4000: td 0.2610 kl 0.0523
+expert 3:  step 3000/4000: td 0.2295 kl 0.0504
+expert 3:  checkpoint 3000: validation score -0.2017
+expert 3:  step 3500/4000: td 0.2338 kl 0.0504
+expert 3:  step 4000/4000: td 0.2451 kl 0.0513
+expert 3:  checkpoint 4000: validation score -0.0121
+expert 3:  kept the checkpoint of step 1000 (validation score +0.0000)
+expert 4:  step 500/4000: td 0.2644 kl 0.0533
+expert 4:  step 1000/4000: td 0.2322 kl 0.0530
+expert 4:  checkpoint 1000: validation score -0.1786
+expert 4:  step 1500/4000: td 0.2242 kl 0.0509
+expert 4:  step 2000/4000: td 0.2183 kl 0.0500
+expert 4:  checkpoint 2000: validation score -0.1244
+expert 4:  step 2500/4000: td 0.2064 kl 0.0503
+expert 4:  step 3000/4000: td 0.2410 kl 0.0522
+expert 4:  checkpoint 3000: validation score -0.1167
+expert 4:  step 3500/4000: td 0.2253 kl 0.0511
+expert 4:  step 4000/4000: td 0.2315 kl 0.0524
+expert 4:  checkpoint 4000: validation score -0.0923
+expert 4:  kept the checkpoint of step 4000 (validation score -0.0923)
+expert 5:  step 500/4000: td 0.2312 kl 0.0523
+expert 5:  step 1000/4000: td 0.2372 kl 0.0535
+expert 5:  checkpoint 1000: validation score -0.1830
+expert 5:  step 1500/4000: td 0.2136 kl 0.0545
+expert 5:  step 2000/4000: td 0.2124 kl 0.0559
+expert 5:  checkpoint 2000: validation score -0.2060
+expert 5:  step 2500/4000: td 0.2936 kl 0.0558
+expert 5:  step 3000/4000: td 0.2438 kl 0.0530
+expert 5:  checkpoint 3000: validation score -0.0712
+expert 5:  step 3500/4000: td 0.2206 kl 0.0515
+expert 5:  step 4000/4000: td 0.2137 kl 0.0519
+expert 5:  checkpoint 4000: validation score -0.1938
+expert 5:  kept the checkpoint of step 3000 (validation score -0.0712)
+  manager step 250/4000: td 0.2152 kl 0.0513 mem 0.0002 coord 0.0001 (memory 4096+512)
+  manager step 500/4000: td 0.2382 kl 0.0484 mem 0.0002 coord 0.0001 (memory 4096+512)
+  manager step 750/4000: td 0.2195 kl 0.0494 mem 0.0002 coord 0.0001 (memory 4096+512)
+  manager step 1000/4000: td 0.2132 kl 0.0496 mem 0.0002 coord 0.0002 (memory 4096+512)
+  checkpoint 1000: validation score +0.0453
+  manager step 1250/4000: td 0.2234 kl 0.0507 mem 0.0003 coord 0.0002 (memory 4096+512)
+  manager step 1500/4000: td 0.2080 kl 0.0487 mem 0.0003 coord 0.0002 (memory 4096+512)
+  manager step 1750/4000: td 0.2631 kl 0.0502 mem 0.0004 coord 0.0002 (memory 4096+512)
+  manager step 2000/4000: td 0.2260 kl 0.0507 mem 0.0004 coord 0.0002 (memory 4096+512)
+  checkpoint 2000: validation score +0.0870
+  manager step 2250/4000: td 0.2365 kl 0.0510 mem 0.0005 coord 0.0005 (memory 4096+512)
+  manager step 2500/4000: td 0.2452 kl 0.0507 mem 0.0006 coord 0.0005 (memory 4096+512)
+  manager step 2750/4000: td 0.2136 kl 0.0498 mem 0.0007 coord 0.0003 (memory 4096+512)
+  manager step 3000/4000: td 0.2141 kl 0.0496 mem 0.0008 coord 0.0003 (memory 4096+512)
+  checkpoint 3000: validation score -0.0290
+  manager step 3250/4000: td 0.2298 kl 0.0502 mem 0.0009 coord 0.0004 (memory 4096+512)
+  manager step 3500/4000: td 0.2510 kl 0.0525 mem 0.0008 coord 0.0005 (memory 4096+512)
+  manager step 3750/4000: td 0.2667 kl 0.0510 mem 0.0008 coord 0.0004 (memory 4096+512)
+  manager step 4000/4000: td 0.2266 kl 0.0500 mem 0.0009 coord 0.0005 (memory 4096+512)
+  checkpoint 4000: validation score +0.0810
+  kept the checkpoint of step 2000 (validation score +0.0870)
+no_mad: validation TRR +0.1378 ASR 0.78 trades 1 (2359s)
+== no_observer ==
+expert 0: 606286 training rows
+expert 1: 436260 training rows
+expert 2: 520800 training rows
+expert 3: 521746 training rows
+expert 4: 520680 training rows
+expert 5: 521866 training rows
+expert 0:  step 500/4000: td 0.2458 kl 0.0540
+expert 0:  step 1000/4000: td 0.2253 kl 0.0526
+expert 0:  checkpoint 1000: validation score -0.1977
+expert 0:  step 1500/4000: td 0.2330 kl 0.0534
+expert 0:  step 2000/4000: td 0.2276 kl 0.0517
+expert 0:  checkpoint 2000: validation score -0.1067
+expert 0:  step 2500/4000: td 0.2570 kl 0.0536
+expert 0:  step 3000/4000: td 0.2534 kl 0.0526
+expert 0:  checkpoint 3000: validation score -0.1786
+expert 0:  step 3500/4000: td 0.2598 kl 0.0536
+expert 0:  step 4000/4000: td 0.2557 kl 0.0536
+expert 0:  checkpoint 4000: validation score -0.1575
+expert 0:  kept the checkpoint of step 2000 (validation score -0.1067)
+expert 1:  step 500/4000: td 0.2031 kl 0.0479
+expert 1:  step 1000/4000: td 0.1895 kl 0.0471
+expert 1:  checkpoint 1000: validation score -0.0854
+expert 1:  step 1500/4000: td 0.2040 kl 0.0475
+expert 1:  step 2000/4000: td 0.2151 kl 0.0474
+expert 1:  checkpoint 2000: validation score -0.1738
+expert 1:  step 2500/4000: td 0.2169 kl 0.0492
+expert 1:  step 3000/4000: td 0.2095 kl 0.0491
+expert 1:  checkpoint 3000: validation score -0.1779
+expert 1:  step 3500/4000: td 0.2170 kl 0.0488
+expert 1:  step 4000/4000: td 0.2226 kl 0.0483
+expert 1:  checkpoint 4000: validation score -0.0129
+expert 1:  kept the checkpoint of step 4000 (validation score -0.0129)
+expert 2:  step 500/4000: td 0.3952 kl 0.0777
+expert 2:  step 1000/4000: td 0.3341 kl 0.0766
+expert 2:  checkpoint 1000: validation score +0.0000
+expert 2:  step 1500/4000: td 0.3782 kl 0.0788
+expert 2:  step 2000/4000: td 0.3596 kl 0.0780
+expert 2:  checkpoint 2000: validation score -0.1871
+expert 2:  step 2500/4000: td 0.3591 kl 0.0764
+expert 2:  step 3000/4000: td 0.3440 kl 0.0764
+expert 2:  checkpoint 3000: validation score -0.0477
+expert 2:  step 3500/4000: td 0.3730 kl 0.0772
+expert 2:  step 4000/4000: td 0.3687 kl 0.0780
+expert 2:  checkpoint 4000: validation score -0.0055
+expert 2:  kept the checkpoint of step 1000 (validation score +0.0000)
+expert 3:  step 500/4000: td 0.0978 kl 0.0272
+expert 3:  step 1000/4000: td 0.0922 kl 0.0264
+expert 3:  checkpoint 1000: validation score +0.0303
+expert 3:  step 1500/4000: td 0.0894 kl 0.0259
+expert 3:  step 2000/4000: td 0.1027 kl 0.0256
+expert 3:  checkpoint 2000: validation score +0.0000
+expert 3:  step 2500/4000: td 0.0891 kl 0.0250
+expert 3:  step 3000/4000: td 0.0922 kl 0.0256
+expert 3:  checkpoint 3000: validation score -0.0498
+expert 3:  step 3500/4000: td 0.0860 kl 0.0253
+expert 3:  step 4000/4000: td 0.0917 kl 0.0247
+expert 3:  checkpoint 4000: validation score -0.1775
+expert 3:  kept the checkpoint of step 1000 (validation score +0.0303)
+expert 4:  step 500/4000: td 0.4191 kl 0.0795
+expert 4:  step 1000/4000: td 0.3978 kl 0.0800
+expert 4:  checkpoint 1000: validation score -0.1517
+expert 4:  step 1500/4000: td 0.4104 kl 0.0797
+expert 4:  step 2000/4000: td 0.4286 kl 0.0804
+expert 4:  checkpoint 2000: validation score +0.0000
+expert 4:  step 2500/4000: td 0.3758 kl 0.0812
+expert 4:  step 3000/4000: td 0.3886 kl 0.0796
+expert 4:  checkpoint 3000: validation score -0.0989
+expert 4:  step 3500/4000: td 0.3702 kl 0.0776
+expert 4:  step 4000/4000: td 0.3744 kl 0.0781
+expert 4:  checkpoint 4000: validation score +0.0132
+expert 4:  kept the checkpoint of step 4000 (validation score +0.0132)
+expert 5:  step 500/4000: td 0.1099 kl 0.0255
+expert 5:  step 1000/4000: td 0.0901 kl 0.0244
+expert 5:  checkpoint 1000: validation score +0.0102
+expert 5:  step 1500/4000: td 0.0868 kl 0.0245
+expert 5:  step 2000/4000: td 0.0828 kl 0.0246
+expert 5:  checkpoint 2000: validation score -0.0587
+expert 5:  step 2500/4000: td 0.0836 kl 0.0233
+expert 5:  step 3000/4000: td 0.0822 kl 0.0240
+expert 5:  checkpoint 3000: validation score -0.2009
+expert 5:  step 3500/4000: td 0.0840 kl 0.0236
+expert 5:  step 4000/4000: td 0.0890 kl 0.0244
+expert 5:  checkpoint 4000: validation score -0.0344
+expert 5:  kept the checkpoint of step 1000 (validation score +0.0102)
+  manager step 250/4000: td 0.2104 kl 0.0511 mem 0.0003 coord 0.0001 (memory 4096+512)
+  manager step 500/4000: td 0.2329 kl 0.0483 mem 0.0003 coord 0.0001 (memory 4096+512)
+  manager step 750/4000: td 0.2140 kl 0.0494 mem 0.0003 coord 0.0001 (memory 4096+512)
+  manager step 1000/4000: td 0.2085 kl 0.0496 mem 0.0003 coord 0.0001 (memory 4096+512)
+  checkpoint 1000: validation score +0.0000
+  manager step 1250/4000: td 0.2193 kl 0.0507 mem 0.0003 coord 0.0001 (memory 4096+512)
+  manager step 1500/4000: td 0.2050 kl 0.0487 mem 0.0003 coord 0.0001 (memory 4096+512)
+  manager step 1750/4000: td 0.2615 kl 0.0502 mem 0.0003 coord 0.0001 (memory 4096+512)
+  manager step 2000/4000: td 0.2226 kl 0.0507 mem 0.0004 coord 0.0002 (memory 4096+512)
+  checkpoint 2000: validation score +0.0000
+  manager step 2250/4000: td 0.2312 kl 0.0510 mem 0.0004 coord 0.0003 (memory 4096+512)
+  manager step 2500/4000: td 0.2417 kl 0.0507 mem 0.0004 coord 0.0003 (memory 4096+512)
+  manager step 2750/4000: td 0.2124 kl 0.0499 mem 0.0004 coord 0.0002 (memory 4096+512)
+  manager step 3000/4000: td 0.2146 kl 0.0496 mem 0.0004 coord 0.0002 (memory 4096+512)
+  checkpoint 3000: validation score +0.0000
+  manager step 3250/4000: td 0.2287 kl 0.0502 mem 0.0004 coord 0.0003 (memory 4096+512)
+  manager step 3500/4000: td 0.2481 kl 0.0525 mem 0.0004 coord 0.0003 (memory 4096+512)
+  manager step 3750/4000: td 0.2608 kl 0.0511 mem 0.0005 coord 0.0004 (memory 4096+512)
+  manager step 4000/4000: td 0.2250 kl 0.0501 mem 0.0004 coord 0.0003 (memory 4096+512)
+  checkpoint 4000: validation score +0.0000
+  kept the checkpoint of step 4000 (validation score +0.0000)
+no_observer: validation TRR +0.2408 ASR 2.97 trades 14 (451s)
+== no_memory ==
+  manager step 250/4000: td 0.2108 kl 0.0512 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 500/4000: td 0.2336 kl 0.0485 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 750/4000: td 0.2144 kl 0.0496 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 1000/4000: td 0.2072 kl 0.0498 mem 0.0000 coord 0.0000 (memory 0+0)
+  checkpoint 1000: validation score -0.1086
+  manager step 1250/4000: td 0.2189 kl 0.0509 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 1500/4000: td 0.2050 kl 0.0489 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 1750/4000: td 0.2614 kl 0.0503 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 2000/4000: td 0.2223 kl 0.0510 mem 0.0000 coord 0.0000 (memory 0+0)
+  checkpoint 2000: validation score -0.0371
+  manager step 2250/4000: td 0.2325 kl 0.0513 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 2500/4000: td 0.2424 kl 0.0510 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 2750/4000: td 0.2127 kl 0.0501 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 3000/4000: td 0.2143 kl 0.0497 mem 0.0000 coord 0.0000 (memory 0+0)
+  checkpoint 3000: validation score -0.0470
+  manager step 3250/4000: td 0.2293 kl 0.0505 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 3500/4000: td 0.2481 kl 0.0528 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 3750/4000: td 0.2654 kl 0.0514 mem 0.0000 coord 0.0000 (memory 0+0)
+  manager step 4000/4000: td 0.2303 kl 0.0505 mem 0.0000 coord 0.0000 (memory 0+0)
+  checkpoint 4000: validation score -0.0136
+  kept the checkpoint of step 4000 (validation score -0.0136)
+no_memory: validation TRR +0.0411 ASR 0.78 trades 110 (981s)
+== single_agent ==
+  step 500/12000: td 0.2511 kl 0.0514
+  step 1000/12000: td 0.2499 kl 0.0520
+  checkpoint 1000: validation score -0.1668
+  step 1500/12000: td 0.2352 kl 0.0515
+  step 2000/12000: td 0.2344 kl 0.0499
+  checkpoint 2000: validation score -0.1646
+  step 2500/12000: td 0.2274 kl 0.0505
+  step 3000/12000: td 0.2215 kl 0.0511
+  checkpoint 3000: validation score -0.0142
+  step 3500/12000: td 0.2396 kl 0.0503
+  step 4000/12000: td 0.2271 kl 0.0510
+  checkpoint 4000: validation score -0.1700
+  step 4500/12000: td 0.2446 kl 0.0499
+  step 5000/12000: td 0.2473 kl 0.0505
+  checkpoint 5000: validation score -0.2006
+  step 5500/12000: td 0.2239 kl 0.0508
+  step 6000/12000: td 0.2830 kl 0.0511
+  checkpoint 6000: validation score +0.0000
+  step 6500/12000: td 0.2600 kl 0.0511
+  step 7000/12000: td 0.2270 kl 0.0503
+  checkpoint 7000: validation score +0.0331
+  step 7500/12000: td 0.2637 kl 0.0510
+  step 8000/12000: td 0.2366 kl 0.0504
+  checkpoint 8000: validation score +0.0000
+  step 8500/12000: td 0.2373 kl 0.0506
+  step 9000/12000: td 0.2588 kl 0.0512
+  checkpoint 9000: validation score -0.1782
+  step 9500/12000: td 0.2330 kl 0.0502
+  step 10000/12000: td 0.2296 kl 0.0497
+  checkpoint 10000: validation score -0.1604
+  step 10500/12000: td 0.2595 kl 0.0512
+  step 11000/12000: td 0.2361 kl 0.0497
+  checkpoint 11000: validation score -0.1403
+  step 11500/12000: td 0.2678 kl 0.0517
+  step 12000/12000: td 0.2258 kl 0.0518
+  checkpoint 12000: validation score -0.0198
+  kept the checkpoint of step 7000 (validation score +0.0331)
+single_agent: validation TRR +0.1065 ASR 0.67 trades 1 (627s)
+== buy_and_hold ==
+buy_and_hold: validation TRR +0.0547 ASR 0.47 trades 1 (0s)
+
+full          validation TRR    +7.75%  MDD  31.91%  ASR    0.56  CR(paper)  0.00000  trades      1  exposure  99.8%
+full          test       TRR   -43.33%  MDD  51.55%  ASR   -1.17  CR(paper) -0.00000  trades     11  exposure  92.0%
+no_mad        validation TRR   +13.78%  MDD  31.91%  ASR    0.78  CR(paper)  0.00000  trades      1  exposure  97.4%
+no_mad        test       TRR   -32.42%  MDD  39.26%  ASR   -0.73  CR(paper) -0.00000  trades      1  exposure  94.0%
+no_observer   validation TRR   +24.08%  MDD   5.85%  ASR    2.97  CR(paper)  0.00002  trades     14  exposure   4.6%
+no_observer   test       TRR    +0.75%  MDD   5.08%  ASR    0.16  CR(paper)  0.00000  trades      6  exposure   3.9%
+no_memory     validation TRR    +4.11%  MDD   8.65%  ASR    0.78  CR(paper)  0.00000  trades    110  exposure   3.6%
+no_memory     test       TRR    -5.93%  MDD  13.21%  ASR   -0.64  CR(paper) -0.00000  trades    206  exposure   3.9%
+single_agent  validation TRR   +10.65%  MDD  31.91%  ASR    0.67  CR(paper)  0.00000  trades      1  exposure  91.0%
+single_agent  test       TRR   -27.31%  MDD  36.59%  ASR   -0.60  CR(paper) -0.00000  trades      3  exposure  89.1%
+buy_and_hold  validation TRR    +5.47%  MDD  31.91%  ASR    0.47  CR(paper)  0.00000  trades      1  exposure 100.0%
+buy_and_hold  test       TRR   -32.00%  MDD  43.38%  ASR   -0.69  CR(paper) -0.00000  trades      1  exposure 100.0%
+
+wrote report_test.json in 6786s
+
+real	113m10.854s
+user	90m8.516s
+sys	0m3.223s

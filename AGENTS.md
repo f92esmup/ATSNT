@@ -62,6 +62,7 @@ The project enforces strict separation of concerns:
 - **R9**: no library uses `anyhow`; the binaries and `main.rs` may.
 - **R10**: `domain` names no strategy.
 - **R11**: `domain`, `strategies`, `application` and `backtest` use no `HashMap` or `HashSet` in production code: a replay must iterate its state in a deterministic order, so they use `BTreeMap`, `BTreeSet` or another ordered structure. Unit tests may use them; `adapters` is not covered.
+- **R12**: floating point and training libraries live in `ml` (tree models, `forust-ml`) and `hrl` (neural networks, `burn`) alone. They depend only on `domain`, and every other crate sees a trained model as plain data: the decimal `domain::TreeEnsemble`, or a schedule of target positions.
 
 Sizing and the pre-trade risk rules live in `domain::EntryGate`, which every runner asks. Review, not
 a test, keeps them out of adapters.

@@ -1,0 +1,71 @@
+============================================================
+     ATSNT - Quantitative Backtesting Engine (100% Rust)    
+============================================================
+[*] Loading market data stream from: data/historical2026/BTCUSDT
+[*] Format: Apache Parquet (High-throughput columnar)
+[*] Using default scheduled_position hyperparameters: stop 0.5 of price, hold at most 720 h
+[*] Input: raw trades, one price event per trade (trade resolution)
+[*] Strategy loaded: scheduled_position
+[*] Capital Allocation: Override set to $10000
+[*] Max Session Drawdown: Override set to 100.00%
+[*] Taker fee: override set to 0.0500%
+[*] Maker fee: override set to 0.0200%
+[*] Monthly kill switch: override set to 1
+[*] Order notional cap: override set to 1000000
+[*] Position notional cap: override set to 1000000
+[*] Initial Capital: $10000
+[*] Notional caps: order 1000000 USDT = 100.00x of equity | position 1000000 USDT = 100.00x of equity | leverage cap 20x
+[*] Replaying discrete market trade ticks...
+
+[*] Fill model: tick-level venue, 1000 ms order latency, tape-walk market fills
+[!] A Buy position of 0.108 @ 59398.3 was still open when the data ended; it is not part of the metrics.
+[TIMING] phase=replay seconds=753.95
+
+============================================================
+               QUANTITATIVE PERFORMANCE REPORT              
+============================================================
+ Raw Ticks Processed:       522295072
+ Total Trades Executed:     11
+ Winning Trades:            4
+ Losing Trades:             7
+ Win Rate:                  36.36%
+ Profit Factor:             0.51
+ Payoff Ratio:              0.89
+ Mathematical Expectancy:   $-324.97 per trade
+------------------------------------------------------------
+ Gross Profit:              $3743.28
+ Gross Loss:                $7318.00
+ Net Profit (Real PnL):     $-3574.71
+ Total Fees Paid (Friction):$88.36
+ Total Slippage Paid:       $1.83
+ Max Drawdown ($):          $4761.80
+ Max Drawdown (%):          44.35%
+ Sortino Ratio (per trade): -0.26
+ Rejected Signals:          none
+============================================================
+
+------------------------------------------------------------
+                   CLOSED TRADES DETAIL                     
+------------------------------------------------------------
+ #1  Long qty:0.1090 entry:$91047.80 exit:$77888.60 (SignalExit) gross:$-1434.35 net:$-1477.78 fees:$10.01 hold:2157900s
+ #2  Long qty:0.1110 entry:$76140.21 exit:$68273.60 (TimeBarrier) gross:$-873.19 net:$-876.72 fees:$8.01 hold:2592007s
+ #3  Long qty:0.1110 entry:$68265.35 exit:$67054.10 (TimeBarrier) gross:$-134.44 net:$-134.06 fees:$7.51 hold:2591997s
+ #4  Long qty:0.1120 entry:$67050.50 exit:$78686.80 (TimeBarrier) gross:$1303.26 net:$1311.49 fees:$8.16 hold:2591999s
+ #5  Long qty:0.1120 entry:$78686.90 exit:$71308.90 (TimeBarrier) gross:$-826.33 net:$-857.45 fees:$8.41 hold:2591999s
+ #6  Long qty:0.1110 entry:$71314.50 exit:$60295.15 (TimeBarrier) gross:$-1223.14 net:$-1244.19 fees:$7.92 hold:2591996s
+ #7  Long qty:0.1110 entry:$60295.70 exit:$62964.40 (TimeBarrier) gross:$296.22 net:$250.38 fees:$6.85 hold:2592004s
+ #8  Long qty:0.1100 entry:$62964.50 exit:$78300.00 (TimeBarrier) gross:$1686.90 net:$1633.34 fees:$7.78 hold:2592000s
+ #9  Long qty:0.1090 entry:$78300.32 exit:$83779.80 (TimeBarrier) gross:$597.26 net:$548.05 fees:$8.86 hold:2591999s
+ #10 Long qty:0.1090 entry:$83780.00 exit:$78831.90 (TimeBarrier) gross:$-539.34 net:$-581.44 fees:$8.88 hold:2592000s
+ #11 Long qty:0.1080 entry:$78834.80 exit:$59398.20 (TimeBarrier) gross:$-2099.15 net:$-2146.33 fees:$7.77 hold:2591999s
+------------------------------------------------------------
+
+------------------------------------------------------------
+                       STRATEGY AUDIT                       
+------------------------------------------------------------
+{
+  "entries_requested": 12,
+  "exits_requested": 105
+}
+------------------------------------------------------------
+[TIMING] phase=total seconds=753.96

@@ -5,6 +5,7 @@ pub mod analytics;
 pub mod binance_csv;
 pub mod binance_fetcher;
 pub mod binance_funding;
+pub mod binance_minute_archive;
 pub mod entropy;
 pub mod error;
 pub mod fetch_plan;
@@ -18,6 +19,9 @@ pub use analytics::{InMemoryRunRecorder, NullRunRecorder, RecordedRuns};
 pub use binance_csv::BinanceCsvReader;
 pub use binance_fetcher::{BinanceDataFetcher, FetchParams, FetchSummary};
 pub use binance_funding::{funding_schedule_from_history, parse_funding_history};
+pub use binance_minute_archive::{
+    parse_book_depth, parse_klines, read_csv, ArchiveKind, MinuteArchiveFetcher,
+};
 pub use entropy::OsEntropy;
 pub use error::AdapterError;
 pub use fetch_plan::{is_not_archived, plan_fetch_tasks, run_bounded, FetchTask};

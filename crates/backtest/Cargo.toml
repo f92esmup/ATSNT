@@ -13,6 +13,7 @@ ports.workspace = true
 strategies.workspace = true
 adapters.workspace = true
 ml.workspace = true
+hrl.workspace = true
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -42,6 +43,10 @@ name = "build_dataset"
 path = "src/bin/build_dataset.rs"
 
 [[bin]]
+name = "build_minute_dataset"
+path = "src/bin/build_minute_dataset.rs"
+
+[[bin]]
 name = "validate"
 path = "src/bin/validate.rs"
 
@@ -52,6 +57,10 @@ path = "src/bin/train.rs"
 [[bin]]
 name = "portfolio"
 path = "src/bin/portfolio.rs"
+
+[[bin]]
+name = "medal"
+path = "src/bin/medal.rs"
 
 
 

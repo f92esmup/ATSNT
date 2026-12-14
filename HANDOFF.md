@@ -591,3 +591,30 @@ Se retiró `swarm_consensus` (código, `calibrate_feeds`, `prune_swarm`, configs
 La estrategia de test del motor es ahora `reference_breakout`; sus goldens se regeneraron porque la
 estrategia es otra, no porque el motor cambiara. El plan vigente es `docs/plan/xgb-gate.md`. Las
 secciones anteriores de este documento que hablan del swarm son historia.
+
+## Actualización del 2026-12-14: réplica de MedalHFT
+
+Nueva línea de trabajo, en la rama `claude/bold-mccarthy-3g8eir`: réplica del paper arXiv 2612.16415
+(aprendizaje por refuerzo jerárquico con observador de frecuencias), BTCUSDT primero. El plan, las
+desviaciones y la aceptación registrada antes de correr están en
+[`docs/plan/medalhft.md`](docs/plan/medalhft.md). `xgb_gate` no se toca. El borrado de las tres
+ramas remotas ya fusionadas que pidió el usuario quedó sin hacer (403 y denegación de permisos).
+
+### MedalHFT: M4 result (2026-12-14)
+
+BTCUSDT, one seed, test window read once. Full model: +7.19 % on the paper's accounting and
++6.95 % net (3 trades) on the tick simulation with Binance costs, +2.32 % with Kraken costs. The
+ablations and the single agent mostly did not trade on the test window, three trades carry the
+result, and the window fell 16 %: read the caveats in `docs/plan/medalhft.md` ("M4 result")
+before citing it. The test window is spent; further comparisons need new data or another
+registered seed. Run it with `medal` (calendars) and `backtest --strategy scheduled_position
+--fill-model tick --shared-config <calendar>` (see the plan for the flags).
+
+### MedalHFT: R1 result (2026-12-14), stopped here by the owner
+
+BTCUSDT only, five seeds, new test window 2026-01-01 to 2026-11-30 read once. The full model lost
+18.82 % on average on the tick simulation (one seed of five positive, +21.61 %); the registered
+acceptance fails on points 1 to 4, and point 5 was not checked on the real data. No ablation is
+below the full model. Details and raw outputs: `docs/plan/medalhft.md` ("R1 result") and
+`docs/plan/medalhft_results/r1/`. The 2025 and 2026 windows are spent. Open options: more epochs
+under a new registered protocol on new data, or the authors' dataset when it is published.

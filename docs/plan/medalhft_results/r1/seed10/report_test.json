@@ -1,0 +1,214 @@
+{
+  "config": {
+    "batch": 128,
+    "checkpoint_every": 1000,
+    "coordination_weight": 0.10000000149011612,
+    "decay_long": 0.0005000000237487257,
+    "decay_short": 0.009999999776482582,
+    "demo_temperature": 1.0,
+    "diversity_weight": 0.10000000149011612,
+    "expert_steps": 4000,
+    "fee": 0.0002,
+    "gamma": 0.9900000095367432,
+    "hidden": 64,
+    "kl_weight": 0.10000000149011612,
+    "learning_rate": 0.001,
+    "long_memory": 512,
+    "manager_pool": 150000,
+    "manager_steps": 4000,
+    "memory_top_k": 8,
+    "memory_weight": 0.10000000149011612,
+    "priority_exponent": 0.5,
+    "r_max": 32,
+    "r_min": 8,
+    "r_power": 1.0,
+    "reward_scale": 1000.0,
+    "seed": 10,
+    "short_memory": 4096,
+    "steps_1m": 15,
+    "steps_3m": 5,
+    "steps_5m": 3,
+    "target_sync": 200,
+    "use_observer": true,
+    "validation_blocks": 40
+  },
+  "dataset": "data/minute_ds/btcusdt_2023_2026.csv",
+  "regimes": {
+    "cutoff": 0.1,
+    "jump": 4,
+    "liq_penalty": 5.0,
+    "min_size": 8,
+    "order": 2,
+    "rbf_gamma": 1.0,
+    "sample_every": 15,
+    "theta_avg": 0.1,
+    "theta_slope": 0.0,
+    "trend_penalty": 2.0,
+    "vol_penalty": 15.0
+  },
+  "results": [
+    {
+      "test": {
+        "asr": -1.1736071896178366,
+        "avol": 0.4445661474639637,
+        "calmar_annual": -1.0121654377947154,
+        "calmar_paper": -1.9257333291375862e-6,
+        "decisions": 480960,
+        "exposure": 0.9200993845642049,
+        "mdd": 0.515475047301734,
+        "trades": 11,
+        "trr": -0.43325565553176426
+      },
+      "test_calendar_steps": 11,
+      "validation": {
+        "asr": 0.5595355414194959,
+        "avol": 0.5165916825568446,
+        "calmar_annual": 0.9059642691065743,
+        "calmar_paper": 1.7236763110855677e-6,
+        "decisions": 252000,
+        "exposure": 0.9980873015873016,
+        "mdd": 0.31905387071976177,
+        "trades": 1,
+        "trr": 0.07746636696748466
+      },
+      "validation_calendar_steps": 1,
+      "variant": "full"
+    },
+    {
+      "test": {
+        "asr": -0.7276150574842392,
+        "avol": 0.44964763064991886,
+        "calmar_annual": -0.8332926145129158,
+        "calmar_paper": -1.5854121280687135e-6,
+        "decisions": 480960,
+        "exposure": 0.9402985695276115,
+        "mdd": 0.3926236485537957,
+        "trades": 1,
+        "trr": -0.3241995291749067
+      },
+      "test_calendar_steps": 1,
+      "validation": {
+        "asr": 0.7818867402304318,
+        "avol": 0.5122131776697971,
+        "calmar_annual": 1.255251004752948,
+        "calmar_paper": 2.3882248948876483e-6,
+        "decisions": 252000,
+        "exposure": 0.9736666666666667,
+        "mdd": 0.3190538707197702,
+        "trades": 1,
+        "trr": 0.13782990617353308
+      },
+      "validation_calendar_steps": 1,
+      "variant": "no_mad"
+    },
+    {
+      "test": {
+        "asr": 0.15686471835100366,
+        "avol": 0.06643628720928475,
+        "calmar_annual": 0.2050272529545535,
+        "calmar_paper": 3.900822925314945e-7,
+        "decisions": 480960,
+        "exposure": 0.0387142381902861,
+        "mdd": 0.050829874229846306,
+        "trades": 6,
+        "trr": 0.007544920608065109
+      },
+      "test_calendar_steps": 6,
+      "validation": {
+        "asr": 2.9657786677343663,
+        "avol": 0.1558446844321672,
+        "calmar_annual": 7.90356125560217,
+        "calmar_paper": 0.000015037217000765164,
+        "decisions": 252000,
+        "exposure": 0.046103174603174604,
+        "mdd": 0.05848007317474768,
+        "trades": 14,
+        "trr": 0.24083573739836006
+      },
+      "validation_calendar_steps": 14,
+      "variant": "no_observer"
+    },
+    {
+      "test": {
+        "asr": -0.6404971948252318,
+        "avol": 0.09694133904507231,
+        "calmar_annual": -0.4699146929557025,
+        "calmar_paper": -8.940538298243959e-7,
+        "decisions": 480960,
+        "exposure": 0.038608200266134395,
+        "mdd": 0.13213176061899312,
+        "trades": 206,
+        "trr": -0.05928398733550033
+      },
+      "test_calendar_steps": 206,
+      "validation": {
+        "asr": 0.7761950507107109,
+        "avol": 0.11703302568102616,
+        "calmar_annual": 1.0503627696149265,
+        "calmar_paper": 1.99840709591881e-6,
+        "decisions": 252000,
+        "exposure": 0.03636904761904762,
+        "mdd": 0.08648483926807027,
+        "trades": 110,
+        "trr": 0.041092366108841594
+      },
+      "validation_calendar_steps": 110,
+      "variant": "no_memory"
+    },
+    {
+      "test": {
+        "asr": -0.6023329387777269,
+        "avol": 0.4271680314832174,
+        "calmar_annual": -0.7032346069009874,
+        "calmar_paper": -1.3379653860368861e-6,
+        "decisions": 480960,
+        "exposure": 0.890539753825682,
+        "mdd": 0.3658770106451962,
+        "trades": 3,
+        "trr": -0.2730528828204132
+      },
+      "test_calendar_steps": 3,
+      "validation": {
+        "asr": 0.673008900377427,
+        "avol": 0.4980012748953787,
+        "calmar_annual": 1.0504786845174245,
+        "calmar_paper": 1.9986276341655715e-6,
+        "decisions": 252000,
+        "exposure": 0.9096984126984127,
+        "mdd": 0.3190538707197692,
+        "trades": 1,
+        "trr": 0.10654415304530174
+      },
+      "validation_calendar_steps": 1,
+      "variant": "single_agent"
+    },
+    {
+      "test": {
+        "asr": -0.691471639773531,
+        "avol": 0.45790723546619366,
+        "calmar_annual": -0.72986845460139,
+        "calmar_paper": -1.3886386122553082e-6,
+        "decisions": 480960,
+        "exposure": 1.0,
+        "mdd": 0.4338177173925093,
+        "trades": 1,
+        "trr": -0.3199862162293694
+      },
+      "test_calendar_steps": 1,
+      "validation": {
+        "asr": 0.47319513479835124,
+        "avol": 0.5169956852454562,
+        "calmar_annual": 0.7667665727358254,
+        "calmar_paper": 1.458840511293427e-6,
+        "decisions": 252000,
+        "exposure": 1.0,
+        "mdd": 0.3190538707197602,
+        "trades": 1,
+        "trr": 0.054660583493796766
+      },
+      "validation_calendar_steps": 1,
+      "variant": "buy_and_hold"
+    }
+  ],
+  "seconds": 6785.507867616
+}
