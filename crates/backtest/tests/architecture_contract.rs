@@ -17,13 +17,14 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const WORKSPACE_CRATES: [&str; 7] = [
+const WORKSPACE_CRATES: [&str; 8] = [
     "domain",
     "ports",
     "strategies",
     "application",
     "adapters",
     "ml",
+    "hrl",
     "backtest",
 ];
 
@@ -158,6 +159,7 @@ fn the_composition_crate_may_wire_every_other_crate() {
             "application",
             "adapters",
             "ml",
+            "hrl",
         ],
     );
 }
@@ -167,28 +169,33 @@ fn the_training_crate_depends_only_on_the_domain() {
     assert_depends_only_on("ml", &["domain"]);
 }
 
-/// R12: the training library, and with it floating-point training, lives in `ml` alone. Every
-/// other crate sees a trained model only as the decimal `domain::TreeEnsemble`.
 #[test]
-fn only_the_training_crate_depends_on_the_training_library() {
+fn the_reinforcement_learning_crate_depends_only_on_the_domain() {
+    assert_depends_only_on("hrl", &["domain"]);
+}
+
+/// R12: training libraries, and with them floating-point training, live in `ml` (the tree
+/// trainer) and `hrl` (the neural-network trainer) alone. Every other crate sees a trained model
+/// only as plain data: the decimal `domain::TreeEnsemble`, or a schedule of target positions.
+#[test]
+fn only_the_training_crates_depend_on_the_training_libraries() {
     let mut offenders = Vec::new();
-    for name in WORKSPACE_CRATES {
-        let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("..")
-            .join(name)
-            .join("Cargo.toml");
-        let text = fs::read_to_string(&manifest).expect("readable manifest");
-        let section = text.split("[dev-dependencies]").next().unwrap_or("");
-        if name != "ml" && section.contains("forust") {
-            offenders.push(format!("{name} depends on the training library"));
-        }
-        if name != "ml" {
-            offenders.extend(lines_naming(name, &["forust_ml"], |_| false));
+    for (library, source_word, owner) in
+        [("forust-ml", "forust_ml", "ml"), ("burn", "burn::", "hrl")]
+    {
+        for name in WORKSPACE_CRATES {
+            if name == owner {
+                continue;
+            }
+            if dependencies(name).contains(library) {
+                offenders.push(format!("{name} depends on {library}"));
+            }
+            offenders.extend(lines_naming(name, &[source_word], |_| false));
         }
     }
     assert!(
         offenders.is_empty(),
-        "only `ml` may train:\n{}",
+        "only `ml` and `hrl` may train:\n{}",
         offenders.join("\n")
     );
 }
@@ -280,7 +287,14 @@ fn no_library_uses_anyhow() {
 #[test]
 fn deterministic_crates_use_no_hash_collections() {
     let mut offenders = Vec::new();
-    for name in ["domain", "strategies", "application", "ml", "backtest"] {
+    for name in [
+        "domain",
+        "strategies",
+        "application",
+        "ml",
+        "hrl",
+        "backtest",
+    ] {
         offenders.extend(lines_naming(
             name,
             &["HashMap", "HashSet", "hash_map::", "hash_set::"],
@@ -450,6 +464,7 @@ fn only_adapters_and_composition_read_the_wall_clock() {
         "strategies",
         "application",
         "ml",
+        "hrl",
         "backtest",
     ] {
         for (path, production) in production_sources(name) {
