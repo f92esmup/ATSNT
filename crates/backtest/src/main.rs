@@ -63,6 +63,26 @@ struct Args {
     #[arg(long)]
     max_drawdown: Option<Decimal>,
 
+    /// Override of the taker fee as a fraction of notional (e.g. 0.0005 for 0.05 %)
+    #[arg(long)]
+    taker_fee: Option<Decimal>,
+
+    /// Override of the maker fee as a fraction of notional (e.g. 0.0002 for 0.02 %)
+    #[arg(long)]
+    maker_fee: Option<Decimal>,
+
+    /// Override of the monthly kill-switch loss threshold, in (0, 1]
+    #[arg(long)]
+    max_monthly_drawdown: Option<Decimal>,
+
+    /// Override of the largest notional of one order, in USDT
+    #[arg(long)]
+    max_order_notional: Option<Decimal>,
+
+    /// Override of the largest notional of the whole position, in USDT
+    #[arg(long)]
+    max_position_notional: Option<Decimal>,
+
     /// Optional override for risk percentage per trade (e.g. 0.01 for 1.0%)
     #[arg(long)]
     risk_per_trade: Option<Decimal>,
@@ -252,6 +272,26 @@ async fn main() -> Result<()> {
             risk * dec!(100)
         );
         engine_config.risk_per_trade_pct = risk;
+    }
+    if let Some(fee) = args.taker_fee {
+        println!("[*] Taker fee: override set to {:.4}%", fee * dec!(100));
+        engine_config.taker_fee_pct = fee;
+    }
+    if let Some(fee) = args.maker_fee {
+        println!("[*] Maker fee: override set to {:.4}%", fee * dec!(100));
+        engine_config.maker_fee_pct = fee;
+    }
+    if let Some(limit) = args.max_monthly_drawdown {
+        println!("[*] Monthly kill switch: override set to {limit}");
+        engine_config.max_monthly_drawdown_pct = limit;
+    }
+    if let Some(cap) = args.max_order_notional {
+        println!("[*] Order notional cap: override set to {cap}");
+        engine_config.max_order_notional = Some(cap);
+    }
+    if let Some(cap) = args.max_position_notional {
+        println!("[*] Position notional cap: override set to {cap}");
+        engine_config.max_position_notional = Some(cap);
     }
     if let Some(rate) = args.funding_rate {
         println!("[*] Funding Rate: Override set to {:.4}%", rate * dec!(100));
