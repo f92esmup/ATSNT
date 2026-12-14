@@ -185,3 +185,36 @@ which costs one fee a month.
 Five seeds, the other five assets, the authors' dataset in place of the `bookDepth` proxy, a
 longer budget (the paper trains 15 epochs on GPUs), and the same tick simulation on a period after
 2025-12-31 as it becomes available.
+
+## R1: closing the fidelity gap (BTCUSDT only), registered 2026-12-14 before any run
+
+Owner decision: only BTCUSDT, no other asset. The 2025 test window (2025-06-19 to 2025-12-31) is
+spent; it is now a **development window**: it may be reported, nothing is tuned on it.
+
+What changes against the M4 run: (1) a training budget close to the paper's 15 epochs, as far as
+the CPU time allows, stated with its measured cost; (2) checkpoint selection on a sample of the
+validation window (2024-12-26 to 2025-06-18) for every expert and for the manager; (3) five seeds;
+(4) the six experts train in parallel threads (their weights are initialised one after another, so a
+seed still gives the same result); (5) a **new test window, 2026-01-01 to 2026-11-30**, which no
+earlier decision has seen, read once with every setting frozen. Train and validation stay those of
+the paper. The settings (budget, checkpoint rule, seeds 7 to 11) are frozen before the 2026 data
+is read, on validation only.
+
+### Acceptance for the 2026 window (written before running)
+
+On the tick simulation (Binance costs, latency 1 s, funding history, no account kill switches),
+over the five seeds:
+
+1. The mean net return of the full model is positive, and at least three of the five seeds are
+   positive.
+2. The mean net return and the mean paper-accounting Sharpe of the full model exceed those of buy
+   and hold and those of the single-agent baseline. A single agent that never trades is reported as
+   such and still counts as the benchmark (0 %).
+3. Each ablation (no MAD, no observer, no memory) has a lower mean net return than the full model.
+   An ablation that never trades on the window is reported as inconclusive and does not count as
+   evidence for the component.
+4. The full model closes at least 10 trades across the five seeds, and no single trade carries more
+   than half of the total net profit of a seed that is reported as positive.
+5. The same seed gives byte-identical calendars (checked on one seed).
+
+Failing any of them is reported as a failure of the replication at this budget, not tuned away.
