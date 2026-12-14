@@ -218,3 +218,21 @@ over the five seeds:
 5. The same seed gives byte-identical calendars (checked on one seed).
 
 Failing any of them is reported as a failure of the replication at this budget, not tuned away.
+
+## R1: pilot on validation and frozen settings (2026-12-14)
+
+All three pilots use seed 7, the `full` variant, train 2023-01-02 to 2024-12-25 and validation
+2024-12-26 to 2025-06-18. The test windows were not read.
+
+| Pilot | expert steps | checkpoint sample | validation TRR | ASR | trades | wall |
+|---|---|---|---|---|---|---|
+| A | 12,000 | 8 days | -9.13 % | -0.34 | 18 | 27 min |
+| B | 12,000 | 40 days | +21.74 % | 1.08 | 3 | 32 min |
+| C | 4,000 | 40 days | +27.58 % | 1.52 | 11 | 19 min |
+
+Reading: the 8-day checkpoint sample was too noisy to select on (A), so the sample grew to 40 days.
+More steps did not improve validation (B vs C), so the budget stays at 4,000 steps per expert, about
+one epoch. The gap to the paper's 15 epochs is therefore not closed; the evidence on validation does
+not ask for it, and five seeds of each variant would not fit in the time otherwise. Frozen settings:
+`docs/plan/medalhft_config_r1.json`. The five seeds 7 to 11 run with them on the six variants, and
+the test window 2026-01-01 to 2026-11-30 is read once, in the same process, with nothing tuned after.
