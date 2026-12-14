@@ -12,6 +12,7 @@ use std::str::FromStr;
 use chrono::NaiveDateTime;
 use domain::analytics::{DepthSnapshot, MinuteBar};
 use reqwest::blocking::Client;
+use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
 use zip::ZipArchive;
 
@@ -252,22 +253,23 @@ pub fn parse_book_depth(text: &str) -> Result<Vec<DepthSnapshot>, AdapterError> 
             })?
             .and_utc()
             .timestamp_millis();
-        let percentage: i32 =
-            parts[1]
-                .trim()
-                .parse()
-                .map_err(|_| AdapterError::DecimalParseError {
-                    line: line_number,
-                    raw: parts[1].to_string(),
-                })?;
+        // The band is `-5` until 2026-01-13 and `-5.00` after; from 2026-01-15 Binance also
+        // publishes +-0.20 %. Only the whole-percent bands, in force since 2023, are used, so
+        // the features mean the same thing over the whole history.
+        let band = decimal(parts[1], line_number)?;
+        let percentage: Option<i32> = if band.fract().is_zero() {
+            band.to_i32()
+        } else {
+            None
+        };
         let notional = decimal(parts[3], line_number)?;
         if current.as_ref().is_some_and(|(ts, _)| *ts != ts_ms) {
             flush(current.take());
         }
         let slot = current.get_or_insert((ts_ms, [None; 10]));
         let position = match percentage {
-            -5..=-1 => Some((-percentage - 1) as usize),
-            1..=5 => Some(4 + percentage as usize),
+            Some(p @ -5..=-1) => Some((-p - 1) as usize),
+            Some(p @ 1..=5) => Some(4 + p as usize),
             _ => None,
         };
         if let Some(position) = position {
@@ -339,5 +341,34 @@ mod tests {
         assert_eq!(snapshots[0].bid[0], dec!(100));
         assert_eq!(snapshots[0].bid[4], dec!(500));
         assert_eq!(snapshots[0].ask[2], dec!(300));
+    }
+
+    #[test]
+    fn book_depth_accepts_the_decimal_percent_format_of_2026() {
+        let mut text = String::from("timestamp,percentage,depth,notional\n");
+        for pct in [-5i32, -4, -3, -2, -1, 1, 2, 3, 4, 5] {
+            text.push_str(&format!(
+                "2026-01-14 00:00:09,{pct}.00,1.0,{}\n",
+                pct.abs() * 100
+            ));
+        }
+        let snapshots = parse_book_depth(&text).unwrap();
+        assert_eq!(snapshots.len(), 1);
+        assert_eq!(snapshots[0].bid[0], dec!(100));
+        assert_eq!(snapshots[0].ask[4], dec!(500));
+        assert!(parse_book_depth("2026-01-14 00:00:09,abc,1.0,100\n").is_err());
+    }
+
+    #[test]
+    fn book_depth_ignores_the_fine_bands_added_in_2026() {
+        let mut text = String::from("timestamp,percentage,depth,notional\n");
+        for pct in [
+            "-5.00", "-4.00", "-3.00", "-2.00", "-1.00", "-0.20", "0.20", "1.00", "2.00", "3.00",
+            "4.00", "5.00",
+        ] {
+            text.push_str(&format!("2026-01-15 07:01:04,{pct},1.0,100\n"));
+        }
+        let snapshots = parse_book_depth(&text).unwrap();
+        assert_eq!(snapshots.len(), 1);
     }
 }
