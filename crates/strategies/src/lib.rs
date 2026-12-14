@@ -7,6 +7,7 @@
 mod contract;
 pub mod reference_breakout;
 pub mod registry;
+pub mod scheduled_position;
 pub mod strategy;
 
 pub use reference_breakout::{
@@ -16,6 +17,10 @@ pub use reference_breakout::{
 pub use registry::{
     canonical_id, dispatch, dispatch_all, strategy_ids, strategy_names, unknown_strategy_message,
     StrategyVisitor,
+};
+pub use scheduled_position::{
+    ScheduleConfig, ScheduleExtractor, ScheduleSample, ScheduleShared, ScheduleSpace, ScheduleStep,
+    ScheduledPosition,
 };
 pub use strategy::{
     Decision, FeatureExtractor, HyperparameterSpace, MarketEvent, MarketType, OptimizableStrategy,

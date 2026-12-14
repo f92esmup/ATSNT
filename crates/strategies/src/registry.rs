@@ -14,6 +14,7 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 
 use crate::reference_breakout::ReferenceBreakout;
+use crate::scheduled_position::ScheduledPosition;
 use crate::strategy::OptimizableStrategy;
 
 /// Code that runs against one registered strategy type chosen at run time.
@@ -70,6 +71,7 @@ macro_rules! register_strategies {
 
 register_strategies! {
     ReferenceBreakout => ["breakout"],
+    ScheduledPosition => ["scheduled"],
 }
 
 /// Error text for an unknown strategy name, listing what is registered.
