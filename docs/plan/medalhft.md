@@ -90,3 +90,22 @@ report.
 - `build_minute_dataset` wrote `btcusdt_2023_2025.csv`: 1,576,801 rows from 2023-01-02 to
   2026-01-01, no kline gaps, SHA-256
   `3a7c4f1ef15d84b37ea8952b8f70cb2be9363713453ccce73b54bd130b1427d8`.
+
+## M2 and M3 done (2026-12-14)
+
+- `hrl` (burn 0.22, CPU): MAD on a 15-minute subsample (Butterworth `filtfilt`, PELT with L1 and
+  RBF-feature costs, greedy merge), observer, six experts, manager with dual memory, `pipeline`.
+  30 unit and 2 integration tests, including a planted-signal market where the expert learns the
+  signal and a second run with the same seed gives bit-identical values. Training that shares
+  burn's process-wide seed is serialised in tests.
+- Regime defaults (trend 2.0, volatility 15, liquidity 5 PELT penalties) give about 83, 563 and
+  1289 segments on the training window. They were set on the training window's segment counts only
+  (paper Fig. 8-9), before any validation result.
+- Inference runs on the plain device with a gradient-free copy of the network. With autodiff on, the
+  graph over 252,000 evaluation rows took 12 GB.
+- `scheduled_position` (registered as `scheduled`): enters with a market order on the first trade
+  at or after a calendar step, exits on a signal exit, one full-notional long at 1x leverage. The
+  parity test on a synthetic tape checks entry and exit timing (latency plus one to three ticks),
+  the exact taker fee on both legs and the notional.
+- `medal` writes `<variant>_<window>.json` calendars; they are the `--shared-config` of
+  `backtest --strategy scheduled_position --fill-model tick`.

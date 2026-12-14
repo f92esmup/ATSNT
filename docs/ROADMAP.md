@@ -118,4 +118,4 @@ GA did not pass, so plan v4 stops the Kraken route. Nothing below is built until
 
 Plan and pre-registered acceptance: [`plan/medalhft.md`](plan/medalhft.md). Phases M0 (plan), M1
 (data and minute features), M2 (`hrl` crate), M3 (`scheduled_position` strategy and tick
-execution), M4 (experiments). Status: M0 done.
+execution), M4 (experiments). Status: M0 to M3 done; M4 running (see the plan's M2 and M3 section).
